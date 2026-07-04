@@ -681,7 +681,7 @@
         
         <div class="author-notice">
             <strong>原创作者：Kimi搜:无人机</strong><br>
-            V1.6.3 精简版 - 移除公会任务板、羁绊系统、疲劳效果与公会设施<br>
+            V1.6.3 精简版 - 移除公会任务板、羁绊系统与公会设施<br>
             二创作品请务必注明<strong>无人机</strong>为原创作者
         </div>
         
@@ -757,10 +757,6 @@
                 </div>
                 
                 <div style="margin-top: 20px;">
-                    <div style="color: #a0aec0; font-size: 14px; margin-bottom: 10px;">
-                        今日剩余战斗次数: <span id="battles-left" style="color: #ff6b9d; font-weight: bold;">3</span>/3
-                    </div>
-                    
                     <button class="action-btn" onclick="game.doTask('training')">
                         <span class="action-icon">🏋️</span>
                         <div>
@@ -854,7 +850,7 @@
                         🏰 保留<strong>无尽之塔</strong>（100层挑战，获得塔币）<br>
                         🔮 保留<strong>武器附魔</strong>（8种附魔效果）<br>
                         🏪 保留<strong>塔币商店</strong>（兑换附魔卷轴）<br>
-                        🗑️ 移除<strong>公会任务板</strong>、<strong>羁绊系统</strong>、<strong>疲劳效果</strong>与<strong>公会设施</strong><br>
+                        🗑️ 移除<strong>公会任务板</strong>、<strong>羁绊系统</strong>与<strong>公会设施</strong><br>
                         本作为<strong>无人机</strong>制作的精简版本
                     </div>
                 </div>
@@ -974,9 +970,6 @@
                         当前是第<span class="day-number" id="schedule-day">1</span>天
                         <div style="font-size: 14px; color: #718096; margin-top: 10px;">
                             成员状态: <span id="member-status-summary">全员健康</span>
-                        </div>
-                        <div style="font-size: 12px; color: #a0aec0; margin-top: 5px;">
-                            今日战斗: <span id="today-battles">0</span>/3
                         </div>
                     </div>
                     <button class="next-day-btn" onclick="game.endDay()">
@@ -1236,8 +1229,6 @@ const game = {
         ultimateDefeatedList: [],
         weapons: [],
         selectedMember: 0,
-        battlesToday: 0,
-        maxBattlesPerDay: 3,
         stats: {
             totalBattles: 0,
             totalWins: 0,
@@ -1471,10 +1462,6 @@ const game = {
     
     // ========== V1.6.3 无尽之塔 ==========
     enterTower() {
-        if (this.data.battlesToday >= this.data.maxBattlesPerDay) {
-            this.notify('今天战斗次数已用尽！');
-            return;
-        }
         const floor = this.data.tower.floor;
         if (floor > this.data.tower.maxFloor) {
             this.notify('🏆 你已经打通了无尽之塔！点击重置可以重新挑战。');
@@ -1521,7 +1508,6 @@ const game = {
             this.data.tower.highScore = floor;
         }
         this.data.tower.floor++;
-        this.data.battlesToday++;
         this.data.stats.totalBattles++;
         this.data.stats.totalWins++;
         this.data.stats.totalGoldEarned += Math.floor(coins * 0.5);
@@ -1559,17 +1545,13 @@ const game = {
             return;
         }
         
-        if (this.data.battlesToday < this.data.maxBattlesPerDay) {
-            setTimeout(() => {
-                if (confirm(`第 ${this.data.tower.floor} 层等待挑战，是否继续？`)) {
-                    this.enterTower();
-                } else {
-                    this.switchScene('guild');
-                }
-            }, 300);
-        } else {
-            this.switchScene('guild');
-        }
+        setTimeout(() => {
+            if (confirm(`第 ${this.data.tower.floor} 层等待挑战，是否继续？`)) {
+                this.enterTower();
+            } else {
+                this.switchScene('guild');
+            }
+        }, 300);
     },
     
     resetTower() {
@@ -2024,9 +2006,6 @@ const game = {
                 });
             });
             
-            if (parsed.battlesToday === undefined) parsed.battlesToday = 0;
-            if (parsed.maxBattlesPerDay === undefined) parsed.maxBattlesPerDay = 3;
-            
             const memberNames = parsed.members.map(m => m.name);
             if (!memberNames.includes('卡莲')) {
                 parsed.members.push({ name: '卡莲', class: '圣骑士', emoji: '⚔️', level: 4, exp: 0, hp: 110, maxHp: 110, atk: 14, def: 15, spd: 7, skill: '圣光审判', weapon: null, baseAtk: 14, talentPoints: 0, talents: defaultTalents['卡莲'] });
@@ -2235,7 +2214,6 @@ const game = {
             version: 'V1.6.3 TOWER & ENCHANT',
             bossDefeated: [], ultimateDefeated: false, ultimateDefeatedList: [],
             weapons: [], selectedMember: 0,
-            battlesToday: 0, maxBattlesPerDay: 3,
             ultimateUnlockedNotified: false,
             stats: {
                 totalBattles: 0, totalWins: 0, totalGoldEarned: 150,
@@ -2312,7 +2290,7 @@ const game = {
     },
     
     showAbout() {
-        alert(`《不/存在的逐梦者：银葱之森》网页版\n\nV1.6.3 TOWER & ENCHANT\n\n★ 塔与附魔 ★\n\n原创作者：无人机\n\nV1.6.3 保留内容：\n• 🏰 无尽之塔（100层挑战，获取塔币）\n• 🔮 武器附魔（8种附魔效果）\n• 🏪 塔币商店（兑换附魔卷轴）\n• 🏆 12个成就（含塔与附魔成就）\n\nV1.6.3 移除内容：\n• 🗑️ 公会任务板\n• 🗑️ 羁绊系统\n• 🗑️ 疲劳效果\n• 🗑️ 公会设施（训练场/铁匠铺/图书馆）\n\n游戏特色：\n• 公会管理系统（6名成员）\n• 回合制策略战斗\n• 武器锻造与附魔\n• 六人合体技\n• 无尽之塔挑战\n\n二创作品请务必注明无人机为原创作者。\n\n感谢所有玩家的支持与陪伴！`);
+        alert(`《不/存在的逐梦者：银葱之森》网页版\n\nV1.6.3 TOWER & ENCHANT\n\n★ 塔与附魔 ★\n\n原创作者：无人机\n\nV1.6.3 保留内容：\n• 🏰 无尽之塔（100层挑战，获取塔币）\n• 🔮 武器附魔（8种附魔效果）\n• 🏪 塔币商店（兑换附魔卷轴）\n• 🏆 12个成就（含塔与附魔成就）\n\nV1.6.3 移除内容：\n• 🗑️ 公会任务板\n• 🗑️ 羁绊系统\n• 🗑️ 公会设施（训练场/铁匠铺/图书馆）\n\n游戏特色：\n• 公会管理系统（6名成员）\n• 回合制策略战斗\n• 武器锻造与附魔\n• 六人合体技\n• 无尽之塔挑战\n\n二创作品请务必注明无人机为原创作者。\n\n感谢所有玩家的支持与陪伴！`);
     },
     
     notify(msg) {
@@ -2340,7 +2318,6 @@ const game = {
         if (sceneName === 'stats') this.updateStatsPage();
         if (sceneName === 'schedule') {
             document.getElementById('schedule-day').textContent = this.data.day;
-            document.getElementById('today-battles').textContent = this.data.battlesToday;
             this.updateMemberStatusSummary();
         }
         if (sceneName === 'battle') {
@@ -2371,7 +2348,6 @@ const game = {
         document.getElementById('potion-count').textContent = this.data.potions;
         document.getElementById('weapon-count').textContent = this.data.weapons.length;
         document.getElementById('boss-count').textContent = this.data.bossDefeated.length;
-        document.getElementById('battles-left').textContent = this.data.maxBattlesPerDay - this.data.battlesToday;
         let totalTalentPoints = 0;
         this.data.members.forEach(m => totalTalentPoints += m.talentPoints || 0);
         document.getElementById('talent-points-display').textContent = totalTalentPoints;
@@ -2650,11 +2626,6 @@ const game = {
                 break;
             }
             case 'explore': {
-                if (this.data.battlesToday >= this.data.maxBattlesPerDay) {
-                    this.notify('今天已经战斗太多次了，成员们需要休息！');
-                    this.log('成员们疲惫不堪，无法继续战斗。请结束今天。', 'system');
-                    return;
-                }
                 const roll = Math.random();
                 if (roll > 0.6) {
                     this.notify('遭遇敌人！');
@@ -2677,10 +2648,6 @@ const game = {
                 this.openForgeModal();
                 break;
             case 'deep_explore': {
-                if (this.data.battlesToday >= this.data.maxBattlesPerDay) {
-                    this.notify('今天已经战斗太多次了，成员们需要休息！');
-                    return;
-                }
                 if (this.data.day < 6) {
                     this.notify('禁区太危险了！建议6天后再来。');
                     this.log('森林深处的魔力过于狂暴，无法进入。', 'boss');
@@ -2696,10 +2663,6 @@ const game = {
                 break;
             }
             case 'abyss': {
-                if (this.data.battlesToday >= this.data.maxBattlesPerDay) {
-                    this.notify('今天已经战斗太多次了，成员们需要休息！');
-                    return;
-                }
                 if (this.data.bossDefeated.length < 5) {
                     this.notify('需要先击败5个BOSS才能挑战深渊！');
                     return;
@@ -2917,7 +2880,6 @@ const game = {
     
     endDay() {
         this.data.day++;
-        this.data.battlesToday = 0;
         this.data.members.forEach(m => { m.hp = Math.min(m.hp + 60, m.maxHp); });
         this.data.potions = Math.min(this.data.potions + 2, 10);
         this.notify(`第 ${this.data.day} 天开始了。成员们大幅恢复了体力，获得2瓶药水。`);
@@ -3140,7 +3102,6 @@ const game = {
             return;
         }
         
-        this.data.battlesToday++;
         this.data.stats.totalBattles++;
         this.data.stats.totalWins++;
         

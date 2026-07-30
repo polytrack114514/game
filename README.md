@@ -1,16 +1,27 @@
 # 不/存在的逐梦者：银葱之森
 
+> **The Non-Existent Dreamer: Silver Onion Forest**
+
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-brightgreen?logo=github)](https://polytrack114514.github.io/NOExistenceN2/)
+[![HTML5](https://img.shields.io/badge/HTML5-Game-orange?logo=html5)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
+---
+
+## 中文
+
 一款基于 HTML5 的网页文字冒险 RPG 游戏。
 
-## 游戏简介
+### 游戏简介
 
 在银葱之森中，你将组建公会、招募成员、锻造武器、挑战 BOSS，展开一段奇幻冒险旅程。
 
-## 在线游玩
+### 在线游玩
 
 👉 [点击进入游戏](https://polytrack114514.github.io/NOExistenceN2/)
 
-## 版本列表
+### 版本列表
 
 | 版本 | 名称 | 说明 |
 |------|------|------|
@@ -30,7 +41,7 @@
 | V0.6.6 | 测试版 | 界面优化、新增功能、实验性质 |
 | V0.6.4 | 早期版 | 基础战斗、简单界面、测试版本 |
 
-## V1.7.0 修复内容
+### V1.7.0 修复内容
 
 - 修复附魔系统使用数组索引绑定 BUG（改为 weapon.enchant 属性，解决增删武器后附魔错乱）
 - 修复附魔效果在战斗中完全不生效 BUG（attack 集成狂暴/精准/灼烧/汲取/冰冻，enemyTurn 集成守护/荆棘，winBattle 集成血族）
@@ -49,7 +60,7 @@
 - 修复附魔卷轴不足时无提示 BUG
 - 修复部分 UI 文本显示异常 BUG
 
-## V1.6.3 修复内容
+### V1.6.3 修复内容
 
 - 修复附魔系统使用数组索引绑定 BUG（改为 weapon.enchant 属性，解决增删武器后附魔错乱）
 - 修复附魔效果在战斗中完全不生效 BUG（attack 集成狂暴/精准/灼烧/汲取/冰冻，enemyTurn 集成守护/荆棘，winBattle 集成血族）
@@ -61,35 +72,20 @@
 - 修复存在之路 maxHp 乘法累积 BUG（改为基于 baseMaxHp 计算加成比例）
 - 修复 switchScene tab 按钮高亮状态不更新 BUG（使用 data-scene 属性匹配）
 
-## V1.6.0 新增内容
+### V1.6.0 新增内容
 
 - **羁绊系统** — 成员间战斗积累羁绊值，解锁队伍加成与羁绊连携技
 - **无尽之塔** — 无限层数挑战模式，每5层奖励塔币，可在塔币商店兑换附魔卷轴
 - **武器附魔系统** — 6种附魔效果（狂暴/精准/灼烧/汲取/血族/冰冻/荆棘/守护），战斗内实时生效
 
-## V1.6.0 修复内容
-
-- 修复 initBondMatrix() 覆盖已有存档羁绊数据 BUG（增加存在性检查）
-- 修复 winBattle() 塔战斗统计重复计数 BUG（提前返回 towerWin）
-- 修复 winBattle() 经验只给第一个成员 BUG（改为所有存活成员获得经验）
-- 修复 applyEnchant/removeEnchant 使用数组索引失效 BUG（改为 weapon.enchant 属性）
-- 修复附魔系统未在战斗中生效 BUG（battle 与 enemyTurn 中集成全部附魔效果）
-
-## V1.5.0 新增内容
+### V1.5.0 新增内容
 
 - **天赋树系统** — 6角色 x 3路线 x 3级 = 54个天赋节点，每2级获得1天赋点
 - **任务板系统** — 6个任务模板，每日刷新3个，奖励金币/声望/经验/天赋点
 - **声望等级系统** — 10个等级（初来乍到 → 银葱之王），声望解锁新区域
 - **设施建造系统** — 训练场/铁匠铺/图书馆，各5级，提升公会能力
 
-## V1.5.0 修复内容
-
-- 修复 maxHp 天赋乘法累加 BUG（改为基于 baseMaxHp 计算）
-- 修复 updateMemberAtk 覆盖天赋攻击加成 BUG
-- 修复 winBattle 经验只给第一个成员 BUG（改为所有存活成员获得经验）
-- 修复 addFame 声望等级解锁空条件块 BUG（添加实际解锁提示）
-
-## 游戏特色
+### 游戏特色
 
 - **公会管理** — 训练成员、采集资源、锻造武器
 - **回合制战斗** — 普通攻击、技能、药水、合体技
@@ -100,13 +96,46 @@
 - **天赋树** — 6角色独特天赋路线
 - **设施建造** — 升级公会设施获得永久加成
 
-## 创作者
+### 创作者
 
 **无人机**
 
 二创请注明原创作者 | 感谢支持
 
-## 技术栈
+---
+
+## English
+
+A web-based text adventure RPG game built with HTML5.
+
+### Game Introduction
+
+In the Silver Onion Forest, you will build a guild, recruit members, forge weapons, challenge bosses, and embark on a fantasy adventure.
+
+### Play Online
+
+👉 [Click to Play](https://polytrack114514.github.io/NOExistenceN2/)
+
+### Features
+
+- **Guild Management** — Train members, gather resources, forge weapons
+- **Turn-based Combat** — Normal attacks, skills, potions, combo techniques
+- **Multi-Boss Challenges** — Progress from normal to ultimate bosses
+- **Save System** — 3 save slots to preserve your progress anytime
+- **Weapon Forging** — Common, Rare, Legendary, and Mythic qualities
+- **Story System** — Random events and character side quests
+- **Talent Trees** — Unique talent paths for 6 characters
+- **Facility Building** — Upgrade guild facilities for permanent bonuses
+
+### Creator
+
+**无人机 (Drone)**
+
+Please credit the original author for derivative works. Thank you for your support!
+
+---
+
+## Tech Stack
 
 - HTML5
 - CSS3

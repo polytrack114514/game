@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>不/存在的逐梦者：银葱之森 V1.8.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Noto Serif SC', serif; background: #0a0a0a; color: #e0e0e0; overflow: hidden; touch-action: none; }
+#game-container { width: 100vw; height: 100vh; position: relative; }
+
+#start-screen {
+position: absolute; inset: 0; display: flex; flex-direction: column;
+justify-content: center; align-items: center;
+background: linear-gradient(180deg, #1a202c 0%, #000 100%); z-index: 100;
+}
+.title-glitch {
+font-size: 32px; color: #ff6b9d; text-shadow: 2px 2px #c44569;
+animation: glitch 3s infinite; margin-bottom: 5px;
+}
+@keyframes glitch {
+0%, 90%, 100% { transform: translate(0); }
+92% { transform: translate(-2px, 2px); }
+94% { transform: translate(2px, -2px); }
+96% { transform: translate(-2px, -2px); }
+}
+.subtitle { color: #a0aec0; font-size: 18px; letter-spacing: 0.4em; margin-bottom: 20px; }
+.version-badge {
+background: linear-gradient(135deg, #9f7aea, #6b46c1);
+color: #fff; padding: 8px 20px; font-size: 14px; font-weight: bold;
+letter-spacing: 0.2em; margin-bottom: 30px; border: 2px solid #b794f4;
+box-shadow: 0 0 20px rgba(159, 122, 234, 0.5);
+}
+.author-notice {
+color: #718096; font-size: 11px; text-align: center; line-height: 1.8;
+margin-top: 30px; max-width: 300px; padding: 15px; border: 1px dashed #4a5568;
+}
+.author-notice strong { color: #ff6b9d; }
+.menu-btn {
+width: 240px; padding: 14px; margin: 6px 0; background: #2d3748;
+border: 2px solid #4a5568; color: #e2e8f0; font-family: inherit;
+font-size: 16px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.1em;
+}
+.menu-btn:hover, .menu-btn:active {
+background: #4a5568; border-color: #ff6b9d; color: #ff6b9d; transform: translateX(5px);
+}
+.version-info {
+margin-top: 20px; text-align: center; color: #666; font-size: 12px; line-height: 1.8;
+}
+.version-number { color: #b794f4; font-family: monospace; font-size: 16px; font-weight: bold; }
+
+#save-select-screen {
+position: absolute; inset: 0; display: none; flex-direction: column;
+justify-content: center; align-items: center;
+background: linear-gradient(180deg, #1a202c 0%, #000 100%); z-index: 101;
+padding: 20px;
+}
+.save-select-title {
+color: #ff6b9d; font-size: 24px; margin-bottom: 20px; letter-spacing: 0.2em;
+}
+.save-slots {
+display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 400px;
+}
+.save-slot {
+background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+border: 2px solid #4a5568; padding: 15px; cursor: pointer;
+transition: all 0.3s; display: flex; align-items: center; gap: 15px;
+}
+.save-slot:hover { border-color: #ff6b9d; transform: translateX(5px); }
+.save-slot.empty { border-style: dashed; opacity: 0.7; }
+.save-slot.active { border-color: #68d391; box-shadow: 0 0 15px rgba(104, 211, 145, 0.3); }
+.save-slot-icon {
+width: 50px; height: 50px; background: #0d1117; border: 2px solid #4a5568;
+display: flex; align-items: center; justify-content: center; font-size: 24px;
+}
+.save-slot.empty .save-slot-icon { color: #4a5568; }
+.save-slot-info { flex: 1; }
+.save-slot-name { color: #e2e8f0; font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+.save-slot-detail { color: #718096; font-size: 12px; }
+.save-slot-status {
+padding: 4px 10px; font-size: 11px; border-radius: 3px; font-weight: bold;
+}
+.status-empty { background: #2d3748; color: #718096; }
+.status-play { background: #2b6cb0; color: #e2e8f0; }
+.status-clear { background: #276749; color: #68d391; }
+
+.save-actions {
+display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center;
+}
+.save-action-btn {
+padding: 12px 24px; background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 14px; cursor: pointer;
+transition: all 0.2s;
+}
+.save-action-btn:hover { border-color: #ff6b9d; color: #ff6b9d; }
+.save-action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.save-action-btn.danger { border-color: #e53e3e; color: #fc8181; }
+.save-action-btn.danger:hover { background: #e53e3e; color: #fff; }
+.save-action-btn.success { border-color: #68d391; color: #68d391; }
+.save-action-btn.success:hover { background: #68d391; color: #000; }
+
+.back-btn {
+margin-top: 30px; padding: 10px 30px; background: transparent;
+border: 1px solid #4a5568; color: #718096; font-family: inherit;
+font-size: 14px; cursor: pointer; transition: all 0.2s;
+}
+.back-btn:hover { border-color: #ff6b9d; color: #ff6b9d; }
+
+#game-screen { display: none; width: 100%; height: 100%; flex-direction: column; }
+#top-bar {
+display: flex; justify-content: space-between; padding: 12px;
+background: #1a202c; border-bottom: 2px solid #4a5568; font-size: 13px;
+}
+.stat-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stat { color: #a0aec0; font-size: 12px; }
+.stat-value { color: #ff6b9d; font-weight: bold; }
+
+#scene-tabs {
+display: flex; gap: 5px; padding: 10px; background: #0d1117;
+border-bottom: 1px solid #4a5568;
+}
+.tab-btn {
+flex: 1; padding: 10px; background: #2d3748; border: 2px solid #4a5568;
+color: #a0aec0; font-family: inherit; font-size: 13px; cursor: pointer;
+transition: all 0.2s;
+}
+.tab-btn.active { background: #4a5568; border-color: #ff6b9d; color: #ff6b9d; }
+
+#main-content { flex: 1; overflow-y: auto; padding: 15px; background: #0a0a0a; }
+.scene { display: none; animation: fadeIn 0.3s; }
+.scene.active { display: block; }
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.scene-title {
+color: #ff6b9d; font-size: 20px; margin-bottom: 15px;
+padding-bottom: 10px; border-bottom: 1px solid #4a5568;
+}
+
+.char-card {
+background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+border: 2px solid #4a5568; padding: 15px; margin-bottom: 12px;
+display: flex; gap: 15px; align-items: center; transition: all 0.3s; cursor: pointer;
+}
+.char-card:hover { border-color: #ff6b9d; transform: translateX(5px); }
+.char-card.selected { border-color: #f6e05e; box-shadow: 0 0 15px rgba(246, 224, 94, 0.3); }
+.char-card.injured { border-color: #fc8181; box-shadow: 0 0 10px rgba(252, 129, 129, 0.2); }
+.char-avatar {
+width: 70px; height: 70px; background: #0d1117; border: 3px solid #ff6b9d;
+display: flex; align-items: center; justify-content: center; font-size: 32px;
+box-shadow: 0 0 15px rgba(255, 107, 157, 0.3);
+}
+.char-avatar.injured { border-color: #fc8181; animation: injured-pulse 2s infinite; }
+@keyframes injured-pulse {
+0%, 100% { box-shadow: 0 0 5px rgba(252, 129, 129, 0.3); }
+50% { box-shadow: 0 0 15px rgba(252, 129, 129, 0.6); }
+}
+.char-info { flex: 1; }
+.char-name { color: #ff6b9d; font-size: 18px; font-weight: bold; margin-bottom: 3px; }
+.char-class { color: #a0aec0; font-size: 12px; margin-bottom: 8px; }
+
+.weapon-slot {
+display: inline-flex; align-items: center; gap: 5px;
+padding: 3px 8px; background: #0d1117; border: 1px solid #4a5568;
+font-size: 11px; margin-top: 5px; border-radius: 3px;
+}
+.weapon-slot.empty { color: #666; }
+.weapon-slot.common { border-color: #a0aec0; color: #a0aec0; }
+.weapon-slot.rare { border-color: #4299e1; color: #4299e1; box-shadow: 0 0 5px rgba(66, 153, 225, 0.3); }
+.weapon-slot.legendary {
+border-color: #d69e2e; color: #d69e2e;
+box-shadow: 0 0 10px rgba(214, 158, 46, 0.5);
+animation: legendary-glow 2s infinite;
+}
+@keyframes legendary-glow {
+0%, 100% { box-shadow: 0 0 5px rgba(214, 158, 46, 0.5); }
+50% { box-shadow: 0 0 15px rgba(214, 158, 46, 0.8); }
+}
+
+.weapon-slot.mythic {
+border-color: #ff00ff; color: #ff00ff;
+box-shadow: 0 0 15px rgba(255, 0, 255, 0.6), 0 0 30px rgba(255, 0, 255, 0.3);
+animation: mythic-glow 1.5s infinite; text-shadow: 0 0 5px #ff00ff;
+}
+@keyframes mythic-glow {
+0%, 100% { box-shadow: 0 0 10px rgba(255, 0, 255, 0.6), 0 0 20px rgba(255, 0, 255, 0.3), inset 0 0 10px rgba(255, 0, 255, 0.1); border-color: #ff00ff; }
+25% { box-shadow: 0 0 20px rgba(255, 0, 255, 0.9), 0 0 40px rgba(255, 0, 255, 0.5), inset 0 0 15px rgba(255, 0, 255, 0.2); border-color: #ff66ff; }
+50% { box-shadow: 0 0 30px rgba(255, 0, 255, 1), 0 0 60px rgba(255, 0, 255, 0.7), inset 0 0 20px rgba(255, 0, 255, 0.3); border-color: #ff99ff; }
+75% { box-shadow: 0 0 20px rgba(255, 0, 255, 0.9), 0 0 40px rgba(255, 0, 255, 0.5), inset 0 0 15px rgba(255, 0, 255, 0.2); border-color: #ff66ff; }
+}
+
+.weapon-item.mythic {
+border-color: #ff00ff;
+background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(138, 43, 226, 0.15));
+animation: mythic-glow 1.5s infinite;
+}
+.quality-mythic {
+background: linear-gradient(90deg, #ff00ff, #8a2be2);
+color: #fff; text-shadow: 0 0 5px #fff; animation: mythic-glow 1.5s infinite;
+}
+.price-mythic { color: #ff00ff; font-weight: bold; text-shadow: 0 0 5px rgba(255, 0, 255, 0.5); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; }
+.stat-item { color: #718096; }
+.stat-num { color: #e2e8f0; font-weight: bold; }
+.stat-bonus { color: #68d391; font-size: 10px; }
+
+.progress-bar {
+width: 100%; height: 10px; background: #0d1117; margin: 8px 0;
+border: 1px solid #4a5568; position: relative; overflow: hidden;
+}
+.progress-fill {
+height: 100%; background: linear-gradient(90deg, #ff6b9d, #c44569);
+transition: width 0.5s ease; box-shadow: 0 0 10px rgba(255, 107, 157, 0.5);
+}
+.progress-fill.hp-low { background: linear-gradient(90deg, #fc8181, #e53e3e); }
+.progress-fill.hp-medium { background: linear-gradient(90deg, #f6e05e, #d69e2e); }
+.progress-fill.hp-high { background: linear-gradient(90deg, #68d391, #48bb78); }
+
+.action-btn {
+width: 100%; padding: 15px; margin: 8px 0;
+background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+border: 2px solid #4a5568; color: #e2e8f0; font-family: inherit;
+font-size: 15px; cursor: pointer; text-align: left;
+transition: all 0.3s; display: flex; align-items: center; gap: 10px;
+}
+.action-btn:hover, .action-btn:active {
+background: #4a5568; border-color: #ff6b9d; padding-left: 25px;
+}
+.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.action-icon { font-size: 20px; }
+
+.weapon-panel {
+background: #1a202c; border: 2px solid #4a5568; padding: 15px; margin-top: 15px;
+}
+.weapon-panel-title {
+color: #f6e05e; font-size: 14px; margin-bottom: 10px;
+display: flex; justify-content: space-between; align-items: center;
+}
+.weapon-list { display: flex; flex-direction: column; gap: 8px; }
+.weapon-item {
+display: flex; align-items: center; padding: 10px;
+background: #0d1117; border: 2px solid #4a5568;
+cursor: pointer; transition: all 0.2s;
+}
+.weapon-item:hover { transform: translateX(5px); }
+.weapon-item.common { border-color: #a0aec0; }
+.weapon-item.rare { border-color: #4299e1; background: rgba(66, 153, 225, 0.1); }
+.weapon-item.legendary {
+border-color: #d69e2e; background: rgba(214, 158, 46, 0.15);
+animation: legendary-glow 2s infinite;
+}
+.weapon-icon { font-size: 24px; margin-right: 10px; }
+.weapon-info { flex: 1; }
+.weapon-name { font-weight: bold; font-size: 14px; }
+.weapon-stat { font-size: 12px; color: #68d391; }
+.weapon-quality {
+font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-left: 5px;
+}
+.quality-common { background: #4a5568; color: #e2e8f0; }
+.quality-rare { background: #2b6cb0; color: #e2e8f0; }
+.quality-legendary { background: #975a16; color: #fff; }
+
+.equip-btn {
+padding: 5px 10px; background: #2d3748; border: 1px solid #4a5568;
+color: #e2e8f0; font-size: 12px; cursor: pointer; margin-right: 5px;
+}
+.equip-btn:hover { background: #ff6b9d; border-color: #ff6b9d; }
+.delete-btn {
+padding: 5px 10px; background: #742a2a; border: 1px solid #e53e3e;
+color: #fc8181; font-size: 12px; cursor: pointer;
+}
+.delete-btn:hover { background: #e53e3e; color: #fff; }
+
+.battle-arena {
+background: linear-gradient(180deg, #1a202c 0%, #0d1117 100%);
+border: 2px solid #4a5568; padding: 25px; margin-bottom: 15px; text-align: center;
+}
+.enemy { margin-bottom: 25px; }
+.enemy-sprite {
+font-size: 80px; margin-bottom: 15px;
+animation: float 3s ease-in-out infinite;
+filter: drop-shadow(0 0 20px rgba(252, 129, 129, 0.4));
+}
+@keyframes float {
+0%, 100% { transform: translateY(0) scale(1); }
+50% { transform: translateY(-15px) scale(1.05); }
+}
+.enemy-name {
+color: #fc8181; font-size: 24px; font-weight: bold;
+text-shadow: 0 0 10px rgba(252, 129, 129, 0.5);
+}
+.enemy-tag {
+display: inline-block; padding: 3px 10px; color: #fff;
+font-size: 11px; margin-top: 5px; border-radius: 3px; font-weight: bold;
+}
+.tag-normal { background: #4a5568; }
+.tag-elite { background: #dd6b20; }
+.tag-boss { background: #e53e3e; }
+.tag-ultimate { background: #000; border: 2px solid #ff0000; color: #ff0000; animation: pulse 1s infinite; }
+@keyframes pulse {
+0%, 100% { box-shadow: 0 0 5px #ff0000; }
+50% { box-shadow: 0 0 20px #ff0000; }
+}
+
+.hp-bar {
+width: 250px; height: 25px; background: #0d1117;
+margin: 15px auto; border: 2px solid #4a5568;
+position: relative; overflow: hidden;
+}
+.hp-fill {
+height: 100%; background: linear-gradient(90deg, #fc8181, #e53e3e);
+transition: width 0.3s; box-shadow: 0 0 15px rgba(252, 129, 129, 0.4);
+}
+.hp-text {
+position: absolute; inset: 0; display: flex;
+align-items: center; justify-content: center;
+font-size: 13px; color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000;
+}
+
+.battle-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
+.battle-btn {
+padding: 15px; background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 14px;
+cursor: pointer; transition: all 0.2s;
+}
+.battle-btn:hover, .battle-btn:active { background: #4a5568; border-color: #ff6b9d; }
+.ultimate-btn {
+background: linear-gradient(135deg, #4a1d4a 0%, #2d1b4e 100%);
+border-color: #ff00ff; color: #ff00ff; font-weight: bold;
+animation: ultimate-pulse 2s infinite;
+}
+@keyframes ultimate-pulse {
+0%, 100% { box-shadow: 0 0 5px #ff00ff; }
+50% { box-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+}
+.ultimate-btn:hover { background: #ff00ff; color: #fff; }
+.ultimate-btn:disabled { opacity: 0.3; animation: none; cursor: not-allowed; }
+
+#log {
+background: #0d1117; border: 2px solid #4a5568;
+padding: 12px; height: 150px; overflow-y: auto;
+font-size: 13px; line-height: 1.6;
+}
+.log-entry { margin-bottom: 6px; padding: 3px 0; border-bottom: 1px solid #1a202c; }
+.log-entry.damage { color: #fc8181; }
+.log-entry.heal { color: #68d391; }
+.log-entry.system { color: #ff6b9d; }
+.log-entry.loot { color: #f6e05e; }
+.log-entry.boss { color: #ff0000; font-weight: bold; }
+.log-entry.weapon { color: #d69e2e; }
+.log-entry.ultimate-skill {
+color: #ff00ff; font-weight: bold; text-shadow: 0 0 5px #ff00ff;
+background: rgba(255, 0, 255, 0.1); padding: 5px; border-left: 3px solid #ff00ff;
+}
+.log-entry.story { color: #63b3ed; font-style: italic; border-left: 3px solid #63b3ed; padding-left: 8px; }
+.log-entry.choice { color: #f6e05e; font-weight: bold; }
+.log-entry.talent { color: #b794f4; font-weight: bold; }
+.log-entry.tower { color: #f6ad55; font-weight: bold; }
+.log-entry.enchant { color: #ff00ff; font-weight: bold; }
+.log-entry.item { color: #68d391; font-weight: bold; }
+.log-entry.bestiary { color: #9f7aea; font-weight: bold; }
+
+.schedule-simple {
+display: flex; flex-direction: column; align-items: center;
+justify-content: center; height: 100%; padding: 40px 20px;
+}
+.day-info { color: #a0aec0; font-size: 18px; margin-bottom: 30px; text-align: center; }
+.day-number { color: #ff6b9d; font-size: 48px; font-weight: bold; display: block; margin-top: 10px; }
+.next-day-btn {
+width: 280px; padding: 20px;
+background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+border: 3px solid #ff6b9d; color: #ff6b9d; font-family: inherit;
+font-size: 18px; cursor: pointer; transition: all 0.3s;
+letter-spacing: 0.15em; text-transform: uppercase;
+}
+.next-day-btn:hover {
+background: #ff6b9d; color: #fff; transform: scale(1.05);
+box-shadow: 0 0 30px rgba(255, 107, 157, 0.5);
+}
+
+.hidden { display: none !important; }
+.notification {
+position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+background: #2d3748; border: 2px solid #ff6b9d;
+padding: 15px 30px; color: #ff6b9d; font-size: 14px;
+z-index: 1000; animation: slideDown 0.3s;
+}
+@keyframes slideDown {
+from { transform: translate(-50%, -100%); opacity: 0; }
+to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.potion-counter { display: inline-flex; align-items: center; gap: 5px; color: #68d391; font-size: 13px; }
+.warning-text {
+color: #fc8181; font-size: 12px; margin-top: 10px;
+padding: 10px; background: rgba(252, 129, 129, 0.1);
+border-left: 3px solid #fc8181;
+}
+.ultimate-warning {
+color: #ff00ff; background: rgba(255, 0, 255, 0.1);
+border-left: 3px solid #ff00ff; font-weight: bold;
+}
+.selection-hint {
+color: #f6e05e; font-size: 12px; margin-bottom: 10px;
+padding: 8px; background: rgba(246, 224, 94, 0.1);
+border: 1px dashed #f6e05e; text-align: center;
+}
+.price-tag { color: #f6e05e; font-weight: bold; font-size: 14px; }
+.price-common { color: #a0aec0; }
+.price-rare { color: #4299e1; }
+.price-legendary { color: #d69e2e; }
+
+.difficulty-badge {
+display: inline-block; padding: 2px 8px;
+background: #e53e3e; color: #fff; font-size: 10px;
+border-radius: 3px; margin-left: 5px; animation: pulse 2s infinite;
+}
+.quick-actions { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
+.quick-btn {
+flex: 1; min-width: 80px; padding: 10px;
+background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 12px;
+cursor: pointer; transition: all 0.2s;
+}
+.quick-btn:hover { border-color: #ff6b9d; color: #ff6b9d; }
+
+.battle-info {
+background: #0d1117; border: 1px solid #4a5568;
+padding: 10px; margin-bottom: 15px; font-size: 12px; color: #a0aec0;
+}
+.battle-info strong { color: #ff6b9d; }
+
+.achievement-panel {
+background: #1a202c; border: 2px solid #4a5568;
+padding: 15px; margin-top: 15px;
+}
+.achievement-title { color: #f6e05e; font-size: 14px; margin-bottom: 10px; }
+.achievement-list { display: flex; flex-direction: column; gap: 8px; }
+.achievement-item {
+display: flex; align-items: center; gap: 10px;
+padding: 8px; background: #0d1117;
+border: 1px solid #4a5568; font-size: 12px;
+}
+.achievement-item.unlocked {
+border-color: #68d391; background: rgba(104, 211, 145, 0.1);
+}
+.achievement-icon { font-size: 20px; }
+.achievement-name { flex: 1; color: #e2e8f0; }
+.achievement-item.unlocked .achievement-name { color: #68d391; }
+.achievement-status { color: #718096; font-size: 11px; }
+
+.stats-panel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+.stat-card {
+background: #0d1117; border: 1px solid #4a5568;
+padding: 10px; text-align: center;
+}
+.stat-card-value { color: #ff6b9d; font-size: 24px; font-weight: bold; }
+.stat-card-label { color: #718096; font-size: 11px; margin-top: 5px; }
+
+.save-manager {
+background: #1a202c; border: 2px solid #4a5568;
+padding: 15px; margin-top: 15px;
+}
+.save-manager-title { color: #f6e05e; font-size: 14px; margin-bottom: 10px; }
+.save-btn {
+width: 100%; padding: 10px; margin: 5px 0;
+background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.save-btn:hover { border-color: #ff6b9d; color: #ff6b9d; }
+.save-btn.danger { border-color: #e53e3e; color: #fc8181; }
+.save-btn.danger:hover { background: #e53e3e; color: #fff; }
+
+.final-notice {
+background: linear-gradient(135deg, #2d3748, #1a202c);
+border: 2px solid #d69e2e; padding: 15px;
+margin-top: 20px; text-align: center;
+}
+.final-notice-title { color: #d69e2e; font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+.final-notice-text { color: #a0aec0; font-size: 12px; line-height: 1.8; }
+
+.forge-modal {
+position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+display: none; justify-content: center; align-items: center;
+z-index: 2000; flex-direction: column; padding: 20px;
+}
+.forge-modal.active { display: flex; }
+.forge-modal-box {
+background: linear-gradient(135deg, #1a202c, #0d1117);
+border: 2px solid #ff6b9d; border-radius: 12px;
+padding: 25px; width: 90%; max-width: 400px;
+box-shadow: 0 0 40px rgba(255, 107, 157, 0.3);
+}
+.forge-modal-title {
+color: #ff6b9d; font-size: 20px; text-align: center;
+margin-bottom: 20px; letter-spacing: 0.1em;
+}
+.forge-option {
+width: 100%; padding: 15px; margin: 8px 0;
+background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 15px;
+cursor: pointer; transition: all 0.2s; text-align: left;
+display: flex; align-items: center; gap: 10px;
+}
+.forge-option:hover, .forge-option:active {
+border-color: #ff6b9d; transform: translateX(5px);
+}
+.forge-option .forge-icon { font-size: 22px; }
+.forge-option .forge-info { flex: 1; }
+.forge-option .forge-name { font-weight: bold; }
+.forge-option .forge-desc { font-size: 12px; color: #a0aec0; }
+.forge-option .forge-price {
+font-size: 14px; font-weight: bold; padding: 4px 10px;
+border-radius: 4px; background: #0d1117;
+}
+.forge-close {
+width: 100%; padding: 12px; margin-top: 15px;
+background: transparent; border: 1px solid #4a5568;
+color: #718096; font-family: inherit; font-size: 14px;
+cursor: pointer; transition: all 0.2s;
+}
+.forge-close:hover { border-color: #ff6b9d; color: #ff6b9d; }
+
+.story-modal {
+position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+display: none; justify-content: center; align-items: center;
+z-index: 3000; flex-direction: column; padding: 20px;
+}
+.story-modal.active { display: flex; }
+.story-modal-box {
+background: linear-gradient(135deg, #1a202c, #0d1117);
+border: 2px solid #63b3ed; border-radius: 12px;
+padding: 25px; width: 90%; max-width: 450px;
+box-shadow: 0 0 40px rgba(99, 179, 237, 0.3);
+max-height: 90vh; overflow-y: auto;
+}
+.story-modal-title {
+color: #63b3ed; font-size: 20px; text-align: center;
+margin-bottom: 15px; letter-spacing: 0.1em;
+border-bottom: 1px solid #4a5568; padding-bottom: 10px;
+}
+.story-modal-text {
+color: #e2e8f0; font-size: 15px; line-height: 1.8;
+margin-bottom: 20px; white-space: pre-wrap;
+}
+.story-options {
+display: flex; flex-direction: column; gap: 10px;
+}
+.story-option {
+padding: 12px 16px; background: #2d3748;
+border: 2px solid #4a5568; color: #e2e8f0;
+font-family: inherit; font-size: 14px; cursor: pointer;
+transition: all 0.2s; text-align: left;
+}
+.story-option:hover { border-color: #ff6b9d; background: #4a5568; }
+.story-option .option-tag {
+display: inline-block; padding: 2px 8px;
+border-radius: 3px; font-size: 11px; margin-right: 8px;
+}
+.tag-relationship { background: #9f7aea; color: #fff; }
+.tag-reward { background: #f6e05e; color: #000; }
+.tag-risky { background: #fc8181; color: #fff; }
+
+.personal-quest {
+background: #1a202c; border: 1px solid #4a5568;
+padding: 12px; margin: 6px 0; border-radius: 6px;
+}
+.personal-quest .quest-name { color: #f6e05e; font-weight: bold; }
+.personal-quest .quest-desc { color: #a0aec0; font-size: 12px; }
+.personal-quest .quest-progress {
+height: 6px; background: #0d1117; border-radius: 3px;
+margin-top: 8px; overflow: hidden;
+}
+.personal-quest .quest-fill {
+height: 100%; background: linear-gradient(90deg, #63b3ed, #9f7aea);
+transition: width 0.5s;
+}
+.quest-complete { border-color: #68d391; }
+.quest-complete .quest-name { color: #68d391; }
+
+.character-story-btn {
+padding: 6px 12px; background: #2d3748;
+border: 1px solid #63b3ed; color: #63b3ed;
+font-size: 11px; cursor: pointer; border-radius: 4px;
+transition: all 0.2s;
+}
+.character-story-btn:hover { background: #63b3ed; color: #000; }
+.character-story-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.talent-panel {
+background: #1a202c; border: 2px solid #b794f4;
+padding: 15px; margin-top: 15px; border-radius: 8px;
+}
+.talent-panel-title {
+color: #b794f4; font-size: 16px; font-weight: bold;
+margin-bottom: 10px; display: flex; justify-content: space-between;
+}
+.talent-points { color: #f6e05e; font-size: 14px; }
+.talent-route {
+background: #0d1117; border: 1px solid #4a5568;
+padding: 12px; margin: 8px 0; border-radius: 6px;
+}
+.talent-route-header {
+display: flex; justify-content: space-between; align-items: center;
+}
+.talent-route-name { color: #e2e8f0; font-weight: bold; font-size: 14px; }
+.talent-route-level { color: #b794f4; font-size: 13px; }
+.talent-route-desc { color: #a0aec0; font-size: 12px; margin: 4px 0; }
+.talent-route-effects {
+display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0;
+}
+.talent-effect {
+padding: 2px 8px; border-radius: 3px; font-size: 11px;
+background: #2d3748; color: #718096; border: 1px solid #4a5568;
+}
+.talent-effect.active { background: #2d3748; color: #68d391; border-color: #68d391; }
+.talent-upgrade-btn {
+padding: 6px 12px; background: #2d3748;
+border: 1px solid #b794f4; color: #b794f4;
+font-size: 12px; cursor: pointer; border-radius: 4px;
+transition: all 0.2s; margin-top: 6px;
+}
+.talent-upgrade-btn:hover:not(:disabled) { background: #b794f4; color: #000; }
+.talent-upgrade-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.fame-level-display {
+background: linear-gradient(135deg, #2d3748, #1a202c);
+border: 2px solid #f6e05e; padding: 12px; border-radius: 8px;
+text-align: center; margin-bottom: 12px;
+}
+.fame-title { color: #f6e05e; font-size: 20px; font-weight: bold; }
+.fame-level { color: #a0aec0; font-size: 14px; }
+.fame-next { color: #718096; font-size: 12px; }
+
+.tower-actions {
+display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap;
+}
+.tower-btn {
+flex: 1; min-width: 80px; padding: 10px;
+background: #2d3748; border: 2px solid #4a5568;
+color: #e2e8f0; font-family: inherit; font-size: 12px;
+cursor: pointer; transition: all 0.2s; border-radius: 4px; text-align: center;
+}
+.tower-btn:hover { border-color: #ff6b9d; color: #ff6b9d; }
+.tower-btn.primary { border-color: #f6ad55; color: #f6ad55; }
+.tower-btn.primary:hover { background: #f6ad55; color: #000; }
+.tower-btn.shop { border-color: #f6e05e; color: #f6e05e; }
+.tower-btn.shop:hover { background: #f6e05e; color: #000; }
+.tower-btn.danger { border-color: #fc8181; color: #fc8181; }
+.tower-btn.danger:hover { background: #fc8181; color: #000; }
+.tower-btn.purple { border-color: #9f7aea; color: #9f7aea; }
+.tower-btn.purple:hover { background: #9f7aea; color: #000; }
+
+.item-grid {
+display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px;
+}
+.item-card {
+background: #0d1117; border: 1px solid #4a5568;
+padding: 10px; border-radius: 6px; text-align: center;
+}
+.item-card .item-icon { font-size: 24px; }
+.item-card .item-name { color: #e2e8f0; font-size: 13px; font-weight: bold; }
+.item-card .item-count { color: #f6e05e; font-size: 12px; }
+.item-card .item-desc { color: #718096; font-size: 11px; }
+.item-use-btn {
+margin-top: 4px; padding: 4px 12px;
+background: #2b6cb0; border: none; border-radius: 4px;
+color: #fff; font-size: 11px; cursor: pointer;
+}
+.item-use-btn:hover { background: #4299e1; }
+
+.bestiary-grid {
+display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px;
+}
+.bestiary-entry {
+background: #0d1117; border: 1px solid #4a5568;
+padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 10px;
+}
+.bestiary-entry .entry-emoji { font-size: 28px; }
+.bestiary-entry .entry-info { flex: 1; }
+.bestiary-entry .entry-name { color: #e2e8f0; font-size: 13px; font-weight: bold; }
+.bestiary-entry .entry-count { color: #9f7aea; font-size: 11px; }
+.bestiary-entry .entry-tag { font-size: 10px; padding: 2px 6px; border-radius: 3px; }
+.bestiary-entry.unlocked { border-color: #9f7aea; }
+.bestiary-entry.locked { opacity: 0.5; }
+.bestiary-entry.locked .entry-name { color: #718096; }
+
+.shop-grid {
+display: flex; flex-direction: column; gap: 8px; margin-top: 8px;
+}
+.shop-item {
+display: flex; justify-content: space-between; align-items: center;
+background: #0d1117; border: 1px solid #4a5568;
+padding: 10px 12px; border-radius: 6px;
+}
+.shop-item .shop-info { flex: 1; }
+.shop-item .shop-name { color: #e2e8f0; font-size: 14px; font-weight: bold; }
+.shop-item .shop-desc { color: #718096; font-size: 12px; }
+.shop-item .shop-cost { color: #f6e05e; font-size: 13px; }
+.shop-item .shop-btn {
+padding: 6px 14px; border: none; border-radius: 4px;
+font-size: 12px; cursor: pointer; transition: all 0.2s;
+background: #2b6cb0; color: #fff;
+}
+.shop-item .shop-btn:hover:not(:disabled) { background: #4299e1; }
+.shop-item .shop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.shop-item .shop-btn.purchased { background: #276749; color: #68d391; }
+/* ===== 银葱之森 · 暗黑森林主题 ===== */
+body { background:#0a0f0d; }
+#game-container { background: radial-gradient(circle at 20% 15%, rgba(16,185,129,.08), transparent 50%), radial-gradient(circle at 80% 85%, rgba(45,212,191,.06), transparent 50%), #0a0f0d; }
+#start-screen { background: linear-gradient(180deg,#0d1a14 0%,#050807 100%); }
+.title-glitch { color:#6ee7b7; text-shadow:2px 2px #065f46; }
+.version-badge { background:linear-gradient(135deg,#10b981,#065f46); border-color:#34d399; box-shadow:0 0 20px rgba(16,185,129,.45); }
+.author-notice strong { color:#34d399; }
+.version-number { color:#34d399; }
+.menu-btn { background:#12211a; border-color:#1f3d2f; }
+.menu-btn:hover,.menu-btn:active { background:#1f3d2f; border-color:#34d399; color:#6ee7b7; }
+#top-bar { background:#0d1a14; border-bottom-color:#1f3d2f; }
+.stat-value { color:#34d399; }
+#scene-tabs { background:#071009; border-bottom-color:#1f3d2f; }
+.tab-btn { background:#12211a; border-color:#1f3d2f; color:#9ca3af; }
+.tab-btn.active { background:#1f3d2f; border-color:#34d399; color:#6ee7b7; }
+#main-content { background:#0a0f0d; }
+.scene-title { color:#6ee7b7; border-bottom-color:#1f3d2f; }
+.char-card { background:linear-gradient(135deg,#0d1a14,#12211a); border-color:#1f3d2f; }
+.char-card:hover { border-color:#34d399; }
+.char-name { color:#6ee7b7; }
+.char-avatar { border-color:#34d399; box-shadow:0 0 15px rgba(16,185,129,.3); }
+.action-btn { background:linear-gradient(135deg,#12211a,#0d1a14); border-color:#1f3d2f; }
+.action-btn:hover,.action-btn:active { background:#1f3d2f; border-color:#34d399; }
+.battle-btn { background:#12211a; border-color:#1f3d2f; }
+.battle-btn:hover,.battle-btn:active { background:#1f3d2f; border-color:#34d399; }
+.progress-fill { background:linear-gradient(90deg,#34d399,#059669); box-shadow:0 0 10px rgba(16,185,129,.5); }
+.day-number { color:#34d399; }
+.next-day-btn { background:linear-gradient(135deg,#12211a,#0d1a14); border-color:#34d399; color:#6ee7b7; }
+.next-day-btn:hover { background:#34d399; color:#052e1c; box-shadow:0 0 30px rgba(16,185,129,.5); }
+.notification { background:#12211a; border-color:#34d399; color:#6ee7b7; }
+#log { background:#071009; border-color:#1f3d2f; }
+.log-entry.system { color:#34d399; }
+.battle-info strong { color:#34d399; }
+.weapon-panel,.achievement-panel,.save-manager { background:#0d1a14; border-color:#1f3d2f; }
+.quick-btn { background:#12211a; border-color:#1f3d2f; }
+.quick-btn:hover { border-color:#34d399; color:#6ee7b7; }
+.save-btn { background:#12211a; border-color:#1f3d2f; }
+.save-btn:hover { border-color:#34d399; color:#6ee7b7; }
+.forge-modal-box { border-color:#34d399; box-shadow:0 0 40px rgba(16,185,129,.3); }
+.forge-modal-title { color:#6ee7b7; }
+.story-modal-box { border-color:#34d399; }
+.story-modal-title { color:#6ee7b7; }
+.tower-btn:hover { border-color:#34d399; color:#6ee7b7; }
+.equip-btn:hover { background:#34d399; border-color:#34d399; color:#052e1c; }
+/* ===== Steam 引流按钮 ===== */
+a.menu-btn.steam-btn {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%);
+  border: 2px solid #66c0f4;
+  color: #66c0f4;
+  box-shadow: 0 0 12px rgba(102, 192, 244, 0.25);
+}
+a.menu-btn.steam-btn:hover,
+a.menu-btn.steam-btn:active {
+  background: #66c0f4;
+  border-color: #66c0f4;
+  color: #1b2838;
+  transform: translateX(5px);
+  box-shadow: 0 0 20px rgba(102, 192, 244, 0.6);
+}
+.steam-badge {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: #8f98a0;
+  margin-top: 2px;
+}
+a.menu-btn.steam-btn:hover .steam-badge { color: #1b2838; }
+</style>
+</head>
+<body>
+<div id="game-container">
+<!-- 开始界面 -->
+<div id="start-screen">
+<img src="https://p3-flow-imagex-sign.byteimg.com/labis/image/ca82385961e24a56fb9b87275cd2e748~tplv-be4g95zd3a-image.jpeg?lk3s=8e244e95&rcl=2026040515421896C4372D8E3753953A14&rrcfp=081f6855&x-expires=1806910959&x-signature=0SK%2FEMBh2LZIpnWPqdI8r427MCs%3D" style="width:90%;max-width:380px;border-radius:12px;margin-bottom:16px;">
+<h1 class="title-glitch">不/存在的逐梦者</h1>
+<div class="subtitle">银葱之森</div>
+<div class="version-badge">★ V1.8.0 ★</div>
+<button class="menu-btn" onclick="game.showSaveSelect('new')">🎮 开始游戏</button>
+<button class="menu-btn" onclick="game.showSaveSelect('load')">💾 继续游戏</button>
+<button class="menu-btn" onclick="game.showAbout()">📖 关于</button>
+<a class="menu-btn steam-btn" href="https://store.steampowered.com/app/3942480/" target="_blank" rel="noopener">
+  🚂 Steam 完整版
+  <span class="steam-badge">不/存在的逐梦者：银葱之森</span>
+</a>
+<div class="author-notice">
+<strong>原创作者：Kimi搜:无人机</strong><br>
+V1.8.0 新增剧情分支与数值优化<br>
+二创作品请务必注明<strong>无人机</strong>为原创作者
+</div>
+<div class="version-info">
+<div class="version-number">V1.8.0 STORY & BALANCE</div>
+<div style="color:#63b3ed;">📖 剧情分支 | ⚖️ 数值优化</div>
+</div>
+</div>
+
+<!-- 存档选择界面 -->
+<div id="save-select-screen">
+<div class="save-select-title" id="save-select-title">选择存档位</div>
+<div class="save-slots" id="save-slots"></div>
+<div class="save-actions" id="save-actions"></div>
+<button class="back-btn" onclick="game.hideSaveSelect()">← 返回主菜单</button>
+</div>
+
+<!-- 游戏主界面 -->
+<div id="game-screen">
+<div id="top-bar">
+<div class="stat-box">
+<div class="stat">第 <span class="stat-value" id="day">1</span> 天</div>
+<div class="stat">💰 <span class="stat-value" id="gold">150</span></div>
+<div class="stat">⭐ <span class="stat-value" id="fame">0</span></div>
+<div class="potion-counter">🧪 <span id="potion-count">3</span></div>
+<div class="stat" style="color: #d69e2e;">⚔️ <span class="stat-value" id="weapon-count">0</span></div>
+<div class="stat" style="color: #b794f4;">🌳 <span class="stat-value" id="talent-points-display">0</span></div>
+<div class="stat" style="color: #f6ad55;">🏰 <span class="stat-value" id="tower-coins-top">0</span></div>
+<div class="stat" style="color: #68d391;">🎒 <span class="stat-value" id="item-count-top">0</span></div>
+</div>
+<div style="color: #ff6b9d; font-size: 12px; letter-spacing: 0.1em;">银葱之森</div>
+</div>
+
+<div id="scene-tabs">
+<button class="tab-btn active" data-scene="guild" onclick="game.switchScene('guild')">🏰 公会</button>
+<button class="tab-btn" data-scene="members" onclick="game.switchScene('members')">👥 成员</button>
+<button class="tab-btn" data-scene="weapons" onclick="game.switchScene('weapons')">⚔️ 武器</button>
+<button class="tab-btn" data-scene="stats" onclick="game.switchScene('stats')">📊 统计</button>
+<button class="tab-btn" data-scene="schedule" onclick="game.switchScene('schedule')">📅 日程</button>
+<button class="tab-btn" data-scene="battle" onclick="game.switchScene('battle')">⚔️ 冒险</button>
+<button class="tab-btn" data-scene="story" onclick="game.switchScene('story')">📜 剧情</button>
+</div>
+
+<div id="main-content">
+<!-- 公会大厅 -->
+<div id="scene-guild" class="scene active">
+<div class="scene-title">公会大厅</div>
+<img src="https://aka.doubaocdn.com/s/WWK91yHc58" style="width:100%;border-radius:8px;margin-bottom:12px;">
+
+<div class="fame-level-display" id="fame-display">
+<div class="fame-title" id="fame-title">初来乍到</div>
+<div class="fame-level">声望: <span id="fame-value">0</span> | 等级 <span id="fame-level-num">1</span>/10</div>
+<div class="fame-next">下一级需要: <span id="fame-next-need">50</span> 声望</div>
+</div>
+
+<div class="char-card">
+<div class="char-avatar">🏰</div>
+<div class="char-info">
+<div class="char-name">逐梦者公会</div>
+<div class="char-class">等级 <span id="guild-level">1</span> | 成员: <span id="member-count">6</span>/6 | 已击败BOSS: <span id="boss-count">0</span>/7</div>
+<div class="progress-bar"><div class="progress-fill" id="guild-exp" style="width:0%"></div></div>
+<div style="font-size:11px;color:#718096;margin-top:5px;">公会经验: <span id="guild-exp-text">0/100</span></div>
+</div>
+</div>
+
+<!-- 功能入口 -->
+<div class="tower-actions">
+<button class="tower-btn primary" onclick="game.enterTower()">🏰 无尽之塔 (层 <span id="tower-floor-display">1</span>)</button>
+<button class="tower-btn shop" onclick="game.openShop()">🏪 塔币商店 (<span id="tower-coins-display">0</span>)</button>
+<button class="tower-btn danger" onclick="game.resetTower()">🔄 重置</button>
+<button class="tower-btn purple" onclick="game.openItemBag()">🎒 背包 (<span id="item-count-display">0</span>)</button>
+<button class="tower-btn purple" onclick="game.openBestiary()">📖 图鉴</button>
+<button class="tower-btn" style="border-color:#f6e05e;color:#f6e05e;" onclick="game.openReputationShop()">🏪 声望商店</button>
+</div>
+
+<!-- V1.8.0 锻造直达按钮 -->
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+<button class="action-btn" onclick="game.forgeWeapon('common')" style="flex:1;min-width:100px;border-color:#a0aec0;">
+<span class="action-icon">🔨</span>
+<div><div style="font-weight:bold;">普通锻造</div><div style="font-size:12px;color:#a0aec0;">400💰</div></div>
+</button>
+<button class="action-btn" onclick="game.forgeWeapon('rare')" style="flex:1;min-width:100px;border-color:#4299e1;">
+<span class="action-icon">💎</span>
+<div><div style="font-weight:bold;">稀有锻造</div><div style="font-size:12px;color:#4299e1;">900💰</div></div>
+</button>
+<button class="action-btn" onclick="game.forgeWeapon('legendary')" style="flex:1;min-width:100px;border-color:#d69e2e;">
+<span class="action-icon">👑</span>
+<div><div style="font-weight:bold;">传奇锻造</div><div style="font-size:12px;color:#d69e2e;">3000💰</div></div>
+</button>
+<button class="action-btn" onclick="game.forgeWeapon('mythic')" style="flex:1;min-width:100px;border-color:#ff00ff;">
+<span class="action-icon">🔮</span>
+<div><div style="font-weight:bold;">神话锻造</div><div style="font-size:12px;color:#ff00ff;">8000💰</div></div>
+</button>
+</div>
+
+<div style="margin-top:20px;">
+<div style="color:#a0aec0;font-size:14px;margin-bottom:10px;">
+今日剩余战斗次数: <span id="battles-left" style="color:#ff6b9d;font-weight:bold;">3</span>/3
+</div>
+<button class="action-btn" onclick="game.doTask('training')">
+<span class="action-icon">🏋️</span>
+<div><div style="font-weight:bold;">公会训练</div><div style="font-size:12px;color:#a0aec0;">所有成员获得经验值 (+25exp)</div></div>
+</button>
+<button class="action-btn" onclick="game.doTask('rest')">
+<span class="action-icon">😴</span>
+<div><div style="font-weight:bold;">全员休息</div><div style="font-size:12px;color:#a0aec0;">恢复所有成员30%生命值</div></div>
+</button>
+<button class="action-btn" onclick="game.doTask('gather')">
+<span class="action-icon">🌿</span>
+<div><div style="font-weight:bold;">采集银葱</div><div style="font-size:12px;color:#a0aec0;">获得金币和材料 (+20~60金币)</div></div>
+</button>
+<button class="action-btn" onclick="game.doTask('explore')">
+<span class="action-icon">🗺️</span>
+<div><div style="font-weight:bold;">探索森林</div><div style="font-size:12px;color:#a0aec0;">可能遭遇战斗或发现宝藏</div></div>
+</button>
+<button class="action-btn" onclick="game.doTask('deep_explore')">
+<span class="action-icon">☠️</span>
+<div><div style="font-weight:bold;">深入禁区<span class="difficulty-badge">HARD</span></div><div style="font-size:12px;color:#fc8181;">遭遇强力BOSS (第6天后解锁)</div></div>
+</button>
+<button class="action-btn" onclick="game.doTask('abyss')">
+<span class="action-icon">🔥</span>
+<div><div style="font-weight:bold;">挑战深渊<span class="difficulty-badge">EXTREME</span></div><div style="font-size:12px;color:#ff00ff;">终极试炼 - 击败5个BOSS后解锁</div></div>
+</button>
+</div>
+
+<div class="quick-actions">
+<button class="quick-btn" onclick="game.switchScene('members')">👥 成员</button>
+<button class="quick-btn" onclick="game.switchScene('weapons')">⚔️ 武器</button>
+<button class="quick-btn" onclick="game.switchScene('stats')">📊 统计</button>
+<button class="quick-btn" onclick="game.switchScene('schedule')">📅 日程</button>
+<button class="quick-btn" onclick="game.switchScene('story')">📜 剧情</button>
+</div>
+
+<div class="warning-text" style="border-left-color:#63b3ed;color:#63b3ed;background:rgba(99,179,237,0.05);">
+📖 你的每一个选择都将影响世界的走向。探索不同的剧情分支，解锁隐藏的故事线。
+</div>
+<div class="warning-text ultimate-warning hidden" id="ultimate-warning">
+🔥 终极警告：深渊之门已开启！检测到毁灭级魔力反应！
+</div>
+
+<div class="save-manager">
+<div class="save-manager-title">💾 存档管理</div>
+<button class="save-btn" onclick="game.manualSave()">💾 保存进度</button>
+<button class="save-btn" onclick="game.returnToMenu()">🏠 返回主菜单</button>
+<button class="save-btn danger" onclick="game.deleteCurrentSave()">🗑️ 删除存档</button>
+</div>
+
+<div class="final-notice">
+<div class="final-notice-title">📜 V1.8.0 更新说明</div>
+<div class="final-notice-text">
+📖 丰富<strong>剧情分支</strong>与选择系统（更多事件与结局）<br>
+⚖️ 优化<strong>战斗数值</strong>平衡（敌人强度与技能倍率调整）<br>
+🎒 物品背包 · 📖 怪物图鉴 · 🏪 声望商店<br>
+🏰 保留<strong>无尽之塔</strong>、<strong>武器附魔</strong>、<strong>天赋树</strong><br>
+本作为<strong>无人机</strong>制作的扩展版本
+</div>
+</div>
+</div>
+
+<!-- 成员界面 -->
+<div id="scene-members" class="scene">
+<div class="scene-title">公会成员 (6/6)</div>
+<img src="https://aka.doubaocdn.com/s/ypDc1yJVSa" style="width:100%;border-radius:8px;margin-bottom:12px;">
+<div id="selection-hint" class="selection-hint hidden">点击成员选择，然后在武器界面装备武器</div>
+<div id="members-list"></div>
+<div style="margin-top:15px;padding:15px;background:#1a202c;border:1px solid #4a5568;">
+<div style="color:#a0aec0;font-size:12px;margin-bottom:5px;">💡 点击成员选中，然后去武器界面装备武器</div>
+<div style="color:#a0aec0;font-size:12px;">💡 受伤成员头像会闪烁红光，记得及时治疗</div>
+<div style="color:#68d391;font-size:12px;">💡 在公会大厅可以使用"全员休息"恢复生命</div>
+<div style="color:#fc8181;font-size:12px;margin-top:8px;">⚠️ 成员上限为6人</div>
+<div style="color:#b794f4;font-size:12px;margin-top:4px;">🌳 点击成员详情可查看并升级天赋树</div>
+</div>
+<div class="quick-actions">
+<button class="quick-btn" onclick="game.switchScene('weapons')">⚔️ 装备武器</button>
+<button class="quick-btn" onclick="game.switchScene('guild')">🏰 返回公会</button>
+</div>
+</div>
+
+<!-- 武器界面 -->
+<div id="scene-weapons" class="scene">
+<div class="scene-title">武器库</div>
+<div class="weapon-panel">
+<div class="weapon-panel-title">
+<span>🎒 武器背包 (<span id="weapon-backpack-count">0</span>)</span>
+<span style="color:#a0aec0;font-size:12px;">点击装备 | 点击删除键丢弃</span>
+</div>
+<div id="weapon-list" class="weapon-list">
+<div style="color:#666;text-align:center;padding:20px;">暂无武器，去公会大厅锻造吧！</div>
+</div>
+</div>
+<div class="weapon-panel" style="margin-top:15px;">
+<div class="weapon-panel-title">⚔️ 锻造与附魔</div>
+<div style="font-size:12px;color:#a0aec0;line-height:1.8;">
+<div class="price-common">🔨 普通锻造 (400💰): +5~10攻击</div>
+<div class="price-rare">💎 稀有锻造 (900💰): +15~25攻击</div>
+<div class="price-legendary">👑 传奇锻造 (3000💰): +40~60攻击</div>
+<div class="price-mythic">🔮 神话锻造 (8000💰): +80~120攻击 ✨</div>
+<div style="margin-top:10px;color:#f6e05e;">💡 击败BOSS有概率掉落稀有和传奇武器！</div>
+<div style="color:#ff00ff;margin-top:6px;">🔮 在武器上点击"附魔"可消耗卷轴附加特效</div>
+</div>
+</div>
+<div class="quick-actions">
+<button class="quick-btn" onclick="game.switchScene('members')">👥 选择成员</button>
+<button class="quick-btn" onclick="game.switchScene('guild')">🏰 返回公会</button>
+</div>
+</div>
+
+<!-- 统计界面 -->
+<div id="scene-stats" class="scene">
+<div class="scene-title">📊 游戏统计</div>
+<img src="https://aka.doubaocdn.com/s/dc5V1yHc58" style="width:100%;border-radius:8px;margin-bottom:12px;">
+<div class="stats-panel">
+<div class="stat-card"><div class="stat-card-value" id="stat-days">1</div><div class="stat-card-label">游戏天数</div></div>
+<div class="stat-card"><div class="stat-card-value" id="stat-battles">0</div><div class="stat-card-label">总战斗</div></div>
+<div class="stat-card"><div class="stat-card-value" id="stat-wins">0</div><div class="stat-card-label">胜利</div></div>
+<div class="stat-card"><div class="stat-card-value" id="stat-bosses">0</div><div class="stat-card-label">BOSS</div></div>
+<div class="stat-card"><div class="stat-card-value" id="stat-gold">150</div><div class="stat-card-label">总金币</div></div>
+<div class="stat-card"><div class="stat-card-value" id="stat-fame">0</div><div class="stat-card-label">总声望</div></div>
+</div>
+<div class="achievement-panel">
+<div class="achievement-title">🏆 成就系统</div>
+<div class="achievement-list" id="achievement-list"></div>
+</div>
+<div class="final-notice" style="margin-top:20px;">
+<div class="final-notice-title">🎮 游戏信息</div>
+<div class="final-notice-text">
+版本: V1.8.0 STORY & BALANCE<br>
+原创作者: <strong>无人机</strong><br>
+6名角色 | 7个BOSS | 2个终极BOSS<br>
+3个独立存档位<br>
+📖 剧情分支 | ⚖️ 数值优化
+</div>
+</div>
+<div class="quick-actions">
+<button class="quick-btn" onclick="game.switchScene('guild')">🏰 返回公会</button>
+</div>
+</div>
+
+<!-- 日程界面 -->
+<div id="scene-schedule" class="scene">
+<div class="schedule-simple">
+<div class="day-info">
+当前是第<span class="day-number" id="schedule-day">1</span>天
+<div style="font-size:14px;color:#718096;margin-top:10px;">成员状态: <span id="member-status-summary">全员健康</span></div>
+<div style="font-size:12px;color:#a0aec0;margin-top:5px;">今日战斗: <span id="today-battles">0</span>/3</div>
+</div>
+<button class="next-day-btn" onclick="game.endDay()">结束这一天 → 进入下一天</button>
+<div style="color:#718096;font-size:12px;margin-top:20px;text-align:center;">
+成员将在下一天开始时恢复生命值<br>每天获得2瓶回复药水<br>
+<span style="color:#68d391;">天数推进会让敌人变得更强</span><br>
+<span style="color:#f6e05e;">战斗次数会重置</span><br>
+<span style="color:#b794f4;">天赋点每2级获得1点</span>
+</div>
+</div>
+</div>
+
+<!-- 战斗界面 -->
+<div id="scene-battle" class="scene">
+<div class="scene-title" id="battle-title">迷雾森林深处</div>
+<img src="https://aka.doubaocdn.com/s/xkT81yJVSa" style="width:100%;border-radius:8px;margin-bottom:12px;">
+<div class="battle-info" id="battle-info">
+当前出战: <strong>莉莉丝</strong> | HP: <span id="player-hp-display">100/100</span> | 等级: <span id="player-lv-display">5</span>
+</div>
+<div class="battle-arena">
+<div class="enemy">
+<div class="enemy-sprite" id="enemy-emoji">👾</div>
+<div class="enemy-name" id="enemy-name">波灵</div>
+<div class="enemy-tag tag-normal" id="enemy-tag">普通</div>
+<div class="hp-bar">
+<div class="hp-fill" id="enemy-hp" style="width:100%"></div>
+<div class="hp-text" id="enemy-hp-text">100/100</div>
+</div>
+</div>
+<div class="battle-controls">
+<button class="battle-btn" onclick="game.battle('attack')">⚔️ 攻击</button>
+<button class="battle-btn" onclick="game.battle('skill')" id="skill-btn">✨ 技能</button>
+<button class="battle-btn" onclick="game.battle('heal')">🧪 药水 (<span id="battle-potion">3</span>)</button>
+<button class="battle-btn" onclick="game.battle('useItem')">🎒 使用物品</button>
+<button class="battle-btn" onclick="game.battle('flee')">🏃 逃跑</button>
+<button class="battle-btn ultimate-btn" onclick="game.battle('ultimate')" id="ultimate-btn" style="grid-column:span 2;">🔥 合体技</button>
+</div>
+</div>
+<div style="color:#a0aec0;font-size:12px;margin-bottom:8px;">战斗记录</div>
+<div id="log"></div>
+<div class="quick-actions" style="margin-top:10px;">
+<button class="quick-btn" onclick="game.switchScene('guild')">🏰 返回公会</button>
+<button class="quick-btn" onclick="game.switchScene('members')">👥 成员</button>
+</div>
+</div>
+
+<!-- 剧情日志界面 -->
+<div id="scene-story" class="scene">
+<div class="scene-title">📜 剧情日志</div>
+<div style="margin-bottom:15px;color:#a0aec0;font-size:14px;">
+记录所有已触发的剧情事件与角色支线进度
+</div>
+<div style="color:#f6e05e;font-size:16px;margin-bottom:10px;">👤 角色个人支线</div>
+<div id="personal-quests-container"></div>
+<div style="color:#63b3ed;font-size:16px;margin:20px 0 10px;">📖 已触发事件</div>
+<div id="story-events-log"></div>
+<div style="color:#9f7aea;font-size:16px;margin:20px 0 10px;">🔀 剧情分支统计</div>
+<div id="branch-stats" style="color:#a0aec0;font-size:13px;"></div>
+<div class="quick-actions" style="margin-top:15px;">
+<button class="quick-btn" onclick="game.switchScene('guild')">🏰 返回公会</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 锻造弹窗 -->
+<div id="forge-modal" class="forge-modal">
+<div class="forge-modal-box">
+<div class="forge-modal-title">🔨 锻造武器</div>
+<button class="forge-option" onclick="game.forgeWeapon('common'); game.closeForgeModal()">
+<span class="forge-icon">🔨</span>
+<div class="forge-info"><div class="forge-name">普通武器</div><div class="forge-desc">攻击力 +5~10</div></div>
+<span class="forge-price" style="color:#a0aec0">400💰</span>
+</button>
+<button class="forge-option" onclick="game.forgeWeapon('rare'); game.closeForgeModal()">
+<span class="forge-icon">💎</span>
+<div class="forge-info"><div class="forge-name">稀有武器</div><div class="forge-desc">攻击力 +15~25</div></div>
+<span class="forge-price" style="color:#4299e1">900💰</span>
+</button>
+<button class="forge-option" onclick="game.forgeWeapon('legendary'); game.closeForgeModal()">
+<span class="forge-icon">👑</span>
+<div class="forge-info"><div class="forge-name">传奇武器</div><div class="forge-desc">攻击力 +40~60</div></div>
+<span class="forge-price" style="color:#d69e2e">3000💰</span>
+</button>
+<button class="forge-option" onclick="game.forgeWeapon('mythic'); game.closeForgeModal()">
+<span class="forge-icon">🔮</span>
+<div class="forge-info"><div class="forge-name">神话武器</div><div class="forge-desc">攻击力 +80~120 ✨</div></div>
+<span class="forge-price" style="color:#ff00ff">8000💰</span>
+</button>
+<button class="forge-close" onclick="game.closeForgeModal()">取消</button>
+</div>
+</div>
+
+<!-- 剧情事件弹窗 -->
+<div id="story-modal" class="story-modal">
+<div class="story-modal-box">
+<div class="story-modal-title" id="story-modal-title">命运抉择</div>
+<div class="story-modal-text" id="story-modal-text"></div>
+<div class="story-options" id="story-options-container"></div>
+</div>
+</div>
+
+<!-- 成员详情弹窗 -->
+<div id="member-detail-modal" class="story-modal">
+<div class="story-modal-box" style="border-color:#b794f4;">
+<div class="story-modal-title" style="color:#b794f4;border-color:#4a5568;" id="detail-member-name">成员详情</div>
+<div id="detail-member-content"></div>
+<button class="forge-close" onclick="game.closeMemberDetail()" style="margin-top:10px;">关闭</button>
+</div>
+</div>
+
+<!-- 通用弹窗 -->
+<div id="generic-modal" class="story-modal">
+<div class="story-modal-box">
+<div class="story-modal-title" id="generic-modal-title">标题</div>
+<div id="generic-modal-content"></div>
+<button class="forge-close" onclick="game.closeGenericModal()" style="margin-top:10px;">关闭</button>
+</div>
+</div>
+
+<script>
+// ========== 附魔配置 ==========
+const ENCHANT_TYPES = [
+    { id: 'burn', name: '灼烧', desc: '攻击附带持续伤害(5%攻击/回合, 3回合)', icon: '🔥', price: 50 },
+    { id: 'frost', name: '冰冻', desc: '降低目标速度20%(2回合)', icon: '❄️', price: 40 },
+    { id: 'thorn', name: '荆棘', desc: '受到攻击反弹15%伤害', icon: '🌿', price: 60 },
+    { id: 'leech', name: '汲取', desc: '攻击恢复伤害值10%的生命', icon: '🩸', price: 55 },
+    { id: 'rage', name: '狂暴', desc: '生命低于30%时攻击力+30%', icon: '💢', price: 70 },
+    { id: 'guard', name: '守护', desc: '受到攻击时概率(30%)减半伤害', icon: '🛡️', price: 45 },
+    { id: 'accuracy', name: '精准', desc: '暴击率+10%', icon: '🎯', price: 35 },
+    { id: 'vampire', name: '血族', desc: '击败敌人时恢复20%最大生命', icon: '🧛', price: 80 }
+];
+
+// ========== 物品定义 ==========
+const ITEM_TYPES = {
+    'potion': { name: '回复药水', icon: '🧪', desc: '恢复80~120HP', effect: 'heal', value: 100, stackable: true },
+    'attack_potion': { name: '力量药剂', icon: '💪', desc: '攻击力+30% 持续3场战斗', effect: 'buff_atk', value: 0.3, stackable: false, duration: 3 },
+    'defense_potion': { name: '守护药剂', icon: '🛡️', desc: '防御力+30% 持续3场战斗', effect: 'buff_def', value: 0.3, stackable: false, duration: 3 },
+    'exp_scroll': { name: '经验卷轴', icon: '📜', desc: '获得50额外经验', effect: 'exp_gain', value: 50, stackable: true },
+    'luck_charm': { name: '幸运护符', icon: '🍀', desc: '战斗掉落率+20% 持续3场', effect: 'buff_luck', value: 0.2, stackable: false, duration: 3 },
+    'revive_potion': { name: '复活药剂', icon: '💫', desc: '战斗死亡后复活一次', effect: 'revive', value: 1, stackable: false, duration: 1 }
+};
+
+// ========== 塔层敌人生成 ==========
+function getTowerEnemy(floor) {
+    const base = {
+        hp: 150 + floor * 25,
+        atk: 12 + floor * 2,
+        exp: 30 + floor * 4,
+        gold: 20 + floor * 2,
+        tag: floor % 10 === 0 ? 'BOSS' : '普通',
+        emoji: floor % 10 === 0 ? '👹' : '👾'
+    };
+    if (floor % 10 === 0) {
+        base.hp *= 1.8;
+        base.atk *= 1.5;
+        base.tag = 'BOSS';
+        const bossTypes = ['反伤', '吸血', '狂暴', '冰甲', '暗影', '再生', '毒雾', '重击', '闪避', '混沌'];
+        base.bossType = bossTypes[Math.floor(floor / 10) % bossTypes.length];
+        base.emoji = ['💀', '🐲', '🔥', '❄️', '🌑', '💚', '☠️', '⚡', '🌀', '🌌'][Math.floor(floor / 10) % 10];
+    }
+    return base;
+}
+
+// ========== 游戏主对象（完整版） ==========
+const game = {
+    data: {
+        day: 1, gold: 150, fame: 0, guildLevel: 1, guildExp: 0,
+        members: [
+            { name: '莉莉丝', class: '幻人', emoji: '👁️', level: 5, exp: 0, hp: 100, maxHp: 100, atk: 15, def: 8, spd: 12, skill: '存在质疑', weapon: null, baseAtk: 15, talentPoints: 0,
+              talents: { phantom: { level: 0, name: '幻影之路', desc: '强化闪避与连击', effects: ['闪避率+10%', '连击概率+15%', '幻影分身'] }, shadow: { level: 0, name: '暗影之路', desc: '强化暴击与暗影', effects: ['暴击率+10%', '暗影伤害+20%', '暗影形态'] }, existence: { level: 0, name: '存在之路', desc: '强化生存与团队', effects: ['生命上限+15%', '全队攻击+5%', '存在之证'] } },
+              dodgeRate: 0, comboRate: 0, critRate: 0, shadowDamage: 0, lifeSteal: 0, revive: false },
+            { name: '夏特露', class: '研究者', emoji: '📚', level: 3, exp: 0, hp: 80, maxHp: 80, atk: 8, def: 10, spd: 8, skill: '知识解析', weapon: null, baseAtk: 8, talentPoints: 0,
+              talents: { knowledge: { level: 0, name: '知识之路', desc: '强化法术与解析', effects: ['法术伤害+10%', '解析弱点', '全知'] }, wisdom: { level: 0, name: '智慧之路', desc: '强化辅助与治疗', effects: ['治疗量+15%', '全队防御+5%', '智慧光环'] }, secret: { level: 0, name: '秘术之路', desc: '强化禁术与预言', effects: ['禁术伤害+20%', '预言', '命运逆转'] } },
+              spellDamage: 0, ignoreDefense: 0, healBonus: 0, teamDefBonus: 0, expBonus: 0, fateRevive: false },
+            { name: '弗子', class: '前魔王', emoji: '👑', level: 4, exp: 0, hp: 120, maxHp: 120, atk: 18, def: 12, spd: 6, skill: '魔王威压', weapon: null, baseAtk: 18, talentPoints: 0,
+              talents: { conquest: { level: 0, name: '征服之路', desc: '强化攻击与压制', effects: ['攻击力+10%', '压制', '魔王降临'] }, dominion: { level: 0, name: '统治之路', desc: '强化防御与统御', effects: ['防御力+15%', '统御', '不朽'] }, legacy: { level: 0, name: '遗产之路', desc: '强化记忆与传承', effects: ['经验+15%', '传承', '王者的记忆'] } },
+              atkBonus: 0, defBonus: 0, teamAtkBonus: 0, teamHpBonus: 0, regen: 0, expBonus: 0, allStatBonus: 0 },
+            { name: '卡莲', class: '圣骑士', emoji: '⚔️', level: 4, exp: 0, hp: 110, maxHp: 110, atk: 14, def: 15, spd: 7, skill: '圣光审判', weapon: null, baseAtk: 14, talentPoints: 0,
+              talents: { light: { level: 0, name: '圣光之路', desc: '强化治疗与守护', effects: ['治疗量+20%', '守护', '圣光庇护'] }, justice: { level: 0, name: '审判之路', desc: '强化制裁与净化', effects: ['制裁伤害+15%', '净化', '神圣审判'] }, faith: { level: 0, name: '信仰之路', desc: '强化信念与复活', effects: ['生命上限+20%', '信念', '圣光复活'] } },
+              healBonus: 0, teamDefBonus: 0, regenHeal: 0, judgmentDmg: 0, bossDmgBonus: 0, revive: false },
+            { name: '格林', class: '游侠', emoji: '🏹', level: 3, exp: 0, hp: 85, maxHp: 85, atk: 16, def: 6, spd: 14, skill: '箭雨风暴', weapon: null, baseAtk: 16, talentPoints: 0,
+              talents: { marksman: { level: 0, name: '射手之路', desc: '强化远程与暴击', effects: ['暴击率+15%', '远程伤害+15%', '百步穿杨'] }, hunter: { level: 0, name: '猎手之路', desc: '强化追踪与生存', effects: ['对精英/BOSS伤害+15%', '追踪', '生存本能'] }, wind: { level: 0, name: '疾风之路', desc: '强化速度与连击', effects: ['速度+20%', '连击概率+20%', '疾风骤雨'] } },
+              critRate: 0, rangedDmg: 0, ignoreDodge: 0, eliteDmg: 0, spdBonus: 0, extraAttack: false },
+            { name: '零', class: '虚无使者', emoji: '⚫', level: 5, exp: 0, hp: 130, maxHp: 130, atk: 20, def: 10, spd: 9, skill: '虚无吞噬', weapon: null, baseAtk: 20, talentPoints: 0,
+              talents: { void: { level: 0, name: '虚无之路', desc: '强化吞噬与转化', effects: ['吞噬效果+30%', '转化', '虚无领域'] }, abyss: { level: 0, name: '深渊之路', desc: '强化暗影与毁灭', effects: ['暗影伤害+25%', '毁灭', '深渊凝视'] }, existence: { level: 0, name: '存在之路', desc: '强化连接与平衡', effects: ['全队攻击+8%', '平衡', '存在之桥'] } },
+              voidEffect: 0, lifeSteal: 0, teamLifeSteal: 0, shadowDmg: 0, critDmg: 0, weakenTarget: 0, teamAtk: 0, defBonus: 0, allStatBonus: 0 }
+        ],
+        currentEnemy: null, potions: 3, version: 'V1.8.0 STORY & BALANCE',
+        bossDefeated: [], ultimateDefeated: false, ultimateDefeatedList: [],
+        weapons: [], selectedMember: 0, battlesToday: 0, maxBattlesPerDay: 3,
+        ultimateUnlockedNotified: false,
+        stats: { totalBattles: 0, totalWins: 0, totalGoldEarned: 150, totalFameEarned: 0, totalRests: 0, totalTrainings: 0, weaponsForged: 0 },
+        achievements: {
+            firstBlood: { name: '初战告捷', desc: '赢得第一场战斗', unlocked: false, icon: '🩸' },
+            bossSlayer: { name: 'BOSS杀手', desc: '击败第一个BOSS', unlocked: false, icon: '👹' },
+            dragonSlayer: { name: '屠龙者', desc: '击败虚无之王', unlocked: false, icon: '🐉' },
+            richGuild: { name: '富裕公会', desc: '拥有1000金币', unlocked: false, icon: '💰' },
+            famousGuild: { name: '声名远扬', desc: '达到100声望', unlocked: false, icon: '⭐' },
+            legendaryWeapon: { name: '传奇武装', desc: '获得第一把传奇武器', unlocked: false, icon: '👑' },
+            mythicWeapon: { name: '神话武器大师', desc: '获得任意1把神话武器', unlocked: false, icon: '👑' },
+            maxLevel: { name: '巅峰公会', desc: '公会达到10级', unlocked: false, icon: '🏔️' },
+            survivor: { name: '生存专家', desc: '存活超过20天', unlocked: false, icon: '📅' },
+            talentMaster: { name: '天赋大师', desc: '任意角色天赋树满级', unlocked: false, icon: '🌳' },
+            towerMaster: { name: '塔之征服者', desc: '通关无尽之塔100层', unlocked: false, icon: '🏰' },
+            enchantMaster: { name: '附魔大师', desc: '集齐所有8种附魔', unlocked: false, icon: '🔮' },
+            bestiaryMaster: { name: '图鉴大师', desc: '解锁全部怪物图鉴', unlocked: false, icon: '📖' },
+            itemCollector: { name: '收集者', desc: '拥有5种不同物品', unlocked: false, icon: '🎒' }
+        },
+        story: {
+            eventsTriggered: [],
+            branchChoices: {},
+            personalQuests: {
+                '莉莉丝': { active: false, progress: 0, completed: false, unlockDay: 0, name: '存在的意义', desc: '莉莉丝开始质疑自己的存在...' },
+                '夏特露': { active: false, progress: 0, completed: false, unlockDay: 0, name: '知识的代价', desc: '夏特露发现了一本禁忌的书...' },
+                '弗子': { active: false, progress: 0, completed: false, unlockDay: 0, name: '王者的记忆', desc: '弗子回忆起了魔王的过往...' },
+                '卡莲': { active: false, progress: 0, completed: false, unlockDay: 0, name: '圣光的阴影', desc: '卡莲的信仰遭遇挑战...' },
+                '格林': { active: false, progress: 0, completed: false, unlockDay: 0, name: '游侠的誓言', desc: '格林追寻着失踪的导师...' },
+                '零': { active: false, progress: 0, completed: false, unlockDay: 0, name: '虚无的呼唤', desc: '零听到了来自深渊的低语...' }
+            }
+        },
+        tower: { floor: 1, highScore: 0, dailyReset: 0, coins: 0, maxFloor: 100 },
+        enchant: { scrolls: {} },
+        items: {},
+        bestiary: {},
+        reputationShop: { purchased: {} },
+        buffs: {}
+    },
+
+    weaponTemplates: {
+        common: [{ name: '铁剑', emoji: '🗡️', minAtk: 5, maxAtk: 10 }, { name: '短弓', emoji: '🏹', minAtk: 5, maxAtk: 10 }],
+        rare: [{ name: '银葱之刃', emoji: '⚔️', minAtk: 15, maxAtk: 25 }, { name: '幻影法杖', emoji: '🔮', minAtk: 15, maxAtk: 25 }, { name: '疾风长弓', emoji: '🎯', minAtk: 15, maxAtk: 25 }],
+        legendary: [{ name: '逐梦者之剑', emoji: '👑', minAtk: 40, maxAtk: 60 }, { name: '虚无之杖', emoji: '⚡', minAtk: 40, maxAtk: 60 }, { name: '世界树长弓', emoji: '🌳', minAtk: 40, maxAtk: 60 }, { name: '魔王之刃', emoji: '🔥', minAtk: 40, maxAtk: 60 }],
+        mythic: [{ name: '虚空吞噬者', emoji: '⚫', minAtk: 80, maxAtk: 120 }, { name: '混沌之源', emoji: '🌌', minAtk: 80, maxAtk: 120 }, { name: '永恒终焉', emoji: '💫', minAtk: 80, maxAtk: 120 }, { name: '虚无裁决', emoji: '☄️', minAtk: 80, maxAtk: 120 }]
+    },
+
+    enemyTemplates: [
+        { name: '波灵', emoji: '👾', baseHp: 120, atk: 15, exp: 50, gold: 30, tag: '普通', tagClass: 'tag-normal' },
+        { name: '银葱守护者', emoji: '🌿', baseHp: 280, atk: 28, exp: 150, gold: 100, tag: '精英', tagClass: 'tag-elite' },
+        { name: '深渊凝视者', emoji: '👁️', baseHp: 750, atk: 55, exp: 700, gold: 450, tag: 'BOSS', tagClass: 'tag-boss' },
+        { name: '银葱古树', emoji: '🌳', baseHp: 850, atk: 50, exp: 750, gold: 500, tag: 'BOSS', tagClass: 'tag-boss' },
+        { name: '虚无之王', emoji: '👹', baseHp: 1500, atk: 220, exp: 3500, gold: 1800, tag: '终极', tagClass: 'tag-ultimate' },
+        { name: '暗影吞噬者', emoji: '🌑', baseHp: 600, atk: 45, exp: 400, gold: 280, tag: 'BOSS', tagClass: 'tag-boss' },
+        { name: '腐化圣骑士', emoji: '💀', baseHp: 720, atk: 52, exp: 550, gold: 350, tag: 'BOSS', tagClass: 'tag-boss' },
+        { name: '深渊魔龙', emoji: '🐉', baseHp: 1100, atk: 85, exp: 1200, gold: 800, tag: 'BOSS', tagClass: 'tag-boss' },
+        { name: '时空支配者', emoji: '⏳', baseHp: 2000, atk: 180, exp: 5000, gold: 2500, tag: '终极', tagClass: 'tag-ultimate' }
+    ],
+
+    fameLevels: [
+        { level: 1, need: 0, title: '初来乍到', bonus: '解锁训练' },
+        { level: 2, need: 50, title: '小有名气', bonus: '采集效率+10%' },
+        { level: 3, need: 120, title: '备受瞩目', bonus: '解锁禁区探索' },
+        { level: 4, need: 250, title: '声名远扬', bonus: '锻造费用-10%' },
+        { level: 5, need: 500, title: '一方豪杰', bonus: '解锁深渊挑战' },
+        { level: 6, need: 800, title: '传奇冒险者', bonus: '天赋点获取+1' },
+        { level: 7, need: 1200, title: '银葱守护者', bonus: 'BOSS掉落率+10%' },
+        { level: 8, need: 2000, title: '逐梦者', bonus: '合体技伤害+20%' },
+        { level: 9, need: 3000, title: '不朽传说', bonus: '全员生命+50' },
+        { level: 10, need: 5000, title: '银葱之王', bonus: '获得专属称号与皮肤' }
+    ],
+
+    storyEvents: [
+        { id: 'mysterious_visitor', title: '神秘的访客', triggerDay: 3,
+          text: `一位身披斗篷的神秘人来到公会门前，声称带来了关于银葱之森的重要情报。
+"森林深处有一股古老的力量正在苏醒，它会对所有冒险者造成威胁。"
+你将如何回应？`,
+          options: [
+            { text: '📖 仔细询问情报', result: '你获得了关于森林深处的重要线索。声望+10', effect: (g) => { g.addFame(10); g.data.story.branchChoices.mysterious_visitor = 'ask'; g.log('🕊️ 你获得了珍贵的情报！', 'story'); }, tag: 'reward', tagText: '声望+10' },
+            { text: '⚔️ 表示愿意前往调查', result: '你决定亲自前往森林深处调查。触发一次BOSS战！', effect: (g) => { g.data.story.branchChoices.mysterious_visitor = 'fight'; g.doTask('deep_explore'); }, tag: 'risky', tagText: 'BOSS战' },
+            { text: '🙅 婉拒并继续经营公会', result: '你专注于公会的发展。获得200金币。', effect: (g) => { g.data.story.branchChoices.mysterious_visitor = 'ignore'; g.data.gold += 200; g.log('💰 公会经营得不错。', 'loot'); }, tag: 'reward', tagText: '金币+200' }
+          ]},
+        { id: 'lost_relic', title: '失落的遗物', triggerDay: 5,
+          text: `在整理公会仓库时，你发现了一块散发着微光的古老石板。上面刻着模糊的文字，似乎记载着某种失传的力量。
+"持有此物者，将获得探索深渊的资格。"`,
+          options: [
+            { text: '🔮 尝试解读石板', result: '你成功解读了石板上的文字，获得了深渊之门的钥匙！解锁深渊挑战。', effect: (g) => { g.data.story.branchChoices.lost_relic = 'decode'; g.data.bossDefeated.push('解锁深渊'); g.log('🔑 解锁了深渊挑战！', 'loot'); }, tag: 'reward', tagText: '解锁深渊' },
+            { text: '📿 将石板供奉在公会', result: '石板散发出守护之力，全员生命上限+20。', effect: (g) => { g.data.story.branchChoices.lost_relic = 'enshrine'; g.data.members.forEach(m => { m.maxHp += 20; m.hp = Math.min(m.hp + 20, m.maxHp); }); g.log('✨ 全员生命上限+20！', 'heal'); }, tag: 'reward', tagText: '全体HP+20' },
+            { text: '🔄 将石板出售', result: '你获得了大量金币。金币+800。', effect: (g) => { g.data.story.branchChoices.lost_relic = 'sell'; g.data.gold += 800; g.log('💰 获得了800金币！', 'loot'); }, tag: 'reward', tagText: '金币+800' }
+          ]},
+        { id: 'rival_guild', title: '竞争公会的挑衅', triggerDay: 7,
+          text: `一支名为"暗影公会"的竞争者出现在银葱之森，他们扬言要抢夺你的资源。
+对方领袖站在你面前，冷笑道："你们这种小公会，还是趁早离开吧。"`,
+          options: [
+            { text: '⚔️ 接受挑战', result: '你与暗影公会进行了对决，赢得了胜利！声望+20，全体成员获得经验+50。', effect: (g) => { g.data.story.branchChoices.rival_guild = 'fight'; g.addFame(20); g.data.members.forEach(m => { m.exp += 50; if (m.exp >= m.level * 50) g.levelUp(m); }); g.log('🏆 击败了暗影公会！', 'loot'); }, tag: 'risky', tagText: '战斗+声望' },
+            { text: '🤝 提议合作', result: '你展现了大度与智慧，暗影公会同意与你合作。获得稀有武器×1。', effect: (g) => { g.data.story.branchChoices.rival_guild = 'ally'; const w = g.weaponTemplates.rare[Math.floor(Math.random() * g.weaponTemplates.rare.length)]; const atkBonus = Math.floor(Math.random() * (w.maxAtk - w.minAtk + 1)) + w.minAtk; g.data.weapons.push({ name: w.name, emoji: w.emoji, atk: atkBonus, quality: 'rare' }); g.log('🤝 获得了稀有武器！', 'weapon'); }, tag: 'relationship', tagText: '稀有武器' },
+            { text: '😤 无视他们', result: '你专注于自己的事业。获得200金币和2瓶药水。', effect: (g) => { g.data.story.branchChoices.rival_guild = 'ignore'; g.data.gold += 200; g.data.potions = Math.min(g.data.potions + 2, 10); g.log('💪 你专注于公会发展。', 'loot'); }, tag: 'reward', tagText: '金币+药水' }
+          ]},
+        { id: 'ancient_guardian', title: '古树守护者', triggerDay: 10,
+          text: `森林中的古树突然开口说话，它自称是银葱之森的守护者。
+"年轻人，我感应到你身上有特殊的使命。告诉我，你愿意守护这片森林吗？"`,
+          options: [
+            { text: '🌳 愿意守护森林', result: '古树赐予你祝福。全员攻击力+3，声望+15。', effect: (g) => { g.data.story.branchChoices.ancient_guardian = 'protect'; g.data.members.forEach(m => { m.baseAtk += 3; m.atk = m.baseAtk + (m.weapon ? m.weapon.atk : 0); }); g.addFame(15); g.log('🌿 获得了古树的祝福！', 'heal'); }, tag: 'reward', tagText: '全队攻击+3' },
+            { text: '🔍 询问关于深渊的秘密', result: '古树揭示了深渊的秘密，你获得了关于终极BOSS的线索。', effect: (g) => { g.data.story.branchChoices.ancient_guardian = 'ask'; g.log('📜 你知道了更多关于深渊的秘密。', 'story'); }, tag: 'reward', tagText: '情报获得' },
+            { text: '⏳ 沉默以对', result: '古树理解你的谨慎，给你留下一片树叶作为信物。金币+300。', effect: (g) => { g.data.story.branchChoices.ancient_guardian = 'silent'; g.data.gold += 300; g.log('🍃 获得了古树的树叶。', 'loot'); }, tag: 'reward', tagText: '金币+300' }
+          ]},
+        { id: 'wandering_merchant', title: '流浪商人', triggerDay: 4,
+          text: `一位自称"银葱商人"的流浪者来到公会门前，他声称带来了稀有的货物。
+"我这里有来自世界各地的珍品，但价格不菲。"`,
+          options: [
+            { text: '💰 购买附魔卷轴', result: '你花费300金币购买了一张随机附魔卷轴。', effect: (g) => { g.data.story.branchChoices.wandering_merchant = 'buy_enchant'; if (g.data.gold < 300) { g.log('金币不足！', 'system'); return; } g.data.gold -= 300; const ench = ENCHANT_TYPES[Math.floor(Math.random() * ENCHANT_TYPES.length)]; g.data.enchant.scrolls[ench.id] = (g.data.enchant.scrolls[ench.id] || 0) + 1; g.log(`📜 获得了 ${ench.name} 附魔卷轴！`, 'enchant'); g.notify(`获得 ${ench.name} 附魔卷轴！`); }, tag: 'relationship', tagText: '300💰' },
+            { text: '📖 购买情报', result: '你花费150金币获得了关于森林深处的情报。', effect: (g) => { g.data.story.branchChoices.wandering_merchant = 'buy_info'; if (g.data.gold < 150) { g.log('金币不足！', 'system'); return; } g.data.gold -= 150; g.addFame(10); g.log('📖 获得了森林深处的情报。', 'story'); }, tag: 'reward', tagText: '声望+10' },
+            { text: '🙅 什么都不买', result: '你礼貌地拒绝了商人的推销。', effect: (g) => { g.data.story.branchChoices.wandering_merchant = 'decline'; g.log('商人离开了。', 'story'); }, tag: 'reward', tagText: '无' }
+          ]},
+        { id: 'ancient_ruins', title: '神秘遗迹', triggerDay: 8,
+          text: `探索队在森林深处发现了一座古老的遗迹。入口处刻着古老的文字：
+"唯有勇者与智者方可进入。"`,
+          options: [
+            { text: '⚔️ 强行闯入', result: '你凭借勇气闯入了遗迹，但触发了陷阱！全员受到20点伤害。', effect: (g) => { g.data.story.branchChoices.ancient_ruins = 'force'; g.data.members.forEach(m => { m.hp = Math.max(1, m.hp - 20); }); g.log('💥 触发了陷阱！全员受伤。', 'damage'); g.notify('💥 触发了陷阱！'); }, tag: 'risky', tagText: '风险' },
+            { text: '🧠 解读文字', result: '你成功解读了文字，获得了古代智慧。全员经验+100。', effect: (g) => { g.data.story.branchChoices.ancient_ruins = 'read'; g.data.members.forEach(m => { m.exp += 100; if (m.exp >= m.level * 50) g.levelUp(m); }); g.log('📖 获得了古代智慧！', 'loot'); }, tag: 'reward', tagText: '经验+100' },
+            { text: '📿 献上祭品', result: '你献上200金币作为祭品，遗迹大门缓缓打开，你获得了一件稀有武器。', effect: (g) => { g.data.story.branchChoices.ancient_ruins = 'offer'; if (g.data.gold < 200) { g.log('金币不足！', 'system'); return; } g.data.gold -= 200; const w = g.weaponTemplates.rare[Math.floor(Math.random() * g.weaponTemplates.rare.length)]; const atkBonus = Math.floor(Math.random() * (w.maxAtk - w.minAtk + 1)) + w.minAtk; g.data.weapons.push({ name: w.name, emoji: w.emoji, atk: atkBonus, quality: 'rare' }); g.log(`🏛️ 获得了 ${w.name}！`, 'weapon'); }, tag: 'reward', tagText: '稀有武器' }
+          ]}
+    ],
+
+    personalQuestEvents: {
+        '莉莉丝': [
+            { stage: 1, text: `莉莉丝在冥想时看到了自己的倒影，那是一个完全不同的自己。
+"我……真的是存在的吗？"
+她开始质疑自己的本质。`, options: [
+                { text: '💬 "你当然存在，莉莉丝。"', result: '莉莉丝感到温暖，决心寻找自己存在的意义。支线进度+1。', effect: (g) => { g.data.story.personalQuests['莉莉丝'].progress = 1; g.data.story.personalQuests['莉莉丝'].unlockDay = g.data.day + 2; g.log('💗 莉莉丝的支线推进了。', 'story'); } },
+                { text: '🤔 "也许你应该去探索答案。"', result: '莉莉丝决定踏上寻找真相的旅程。支线进度+1。', effect: (g) => { g.data.story.personalQuests['莉莉丝'].progress = 1; g.data.story.personalQuests['莉莉丝'].unlockDay = g.data.day + 2; g.log('🔍 莉莉丝出发寻找真相。', 'story'); } }
+            ]},
+            { stage: 2, text: `莉莉丝在森林深处找到了一个古老的神庙，里面记载着关于"幻人"的传说。
+"原来……我是被创造出来的吗？"
+她感到迷茫，但她知道必须继续前进。`, options: [
+                { text: '✨ "你的存在本身就是答案。"', result: '莉莉丝领悟了存在的意义。攻击力+10。', effect: (g) => { g.data.members[0].baseAtk += 10; g.data.members[0].atk = g.data.members[0].baseAtk + (g.data.members[0].weapon ? g.data.members[0].weapon.atk : 0); g.data.story.personalQuests['莉莉丝'].progress = 2; g.data.story.personalQuests['莉莉丝'].unlockDay = g.data.day + 3; g.log('💫 莉莉丝领悟了存在的意义！', 'loot'); } },
+                { text: '📖 "继续寻找更多的线索。"', result: '莉莉丝获得了更多关于幻人的知识。经验+100。', effect: (g) => { g.data.members[0].exp += 100; if (g.data.members[0].exp >= g.data.members[0].level * 50) g.levelUp(g.data.members[0]); g.data.story.personalQuests['莉莉丝'].progress = 2; g.data.story.personalQuests['莉莉丝'].unlockDay = g.data.day + 3; g.log('📚 莉莉丝获得了知识。', 'loot'); } }
+            ]},
+            { stage: 3, text: `莉莉丝终于来到了幻人的起源之地——一座悬浮在虚空中的城堡。
+"我终于明白了。我不是被创造出来的，我是被选择的。"
+她获得了真正的自我。`, options: [
+                { text: '🌟 "欢迎回来，莉莉丝。"', result: '莉莉丝完成了她的支线！获得专属武器"存在之证"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['莉莉丝'].completed = true; g.data.story.personalQuests['莉莉丝'].progress = 3; const w = { name: '存在之证', emoji: '🌟', atk: 50, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 莉莉丝获得了专属武器"存在之证"！', 'weapon'); } }
+            ]}
+        ],
+        '夏特露': [
+            { stage: 1, text: `夏特露在公会图书馆中找到了一本被封印的书。
+"这本书……记载着禁忌的知识。"
+她的好奇心被点燃了。`, options: [
+                { text: '📖 "打开它。"', result: '夏特露开始阅读禁书。支线进度+1。', effect: (g) => { g.data.story.personalQuests['夏特露'].progress = 1; g.data.story.personalQuests['夏特露'].unlockDay = g.data.day + 2; g.log('📖 夏特露开始阅读禁书。', 'story'); } },
+                { text: '⚠️ "这太危险了。"', result: '夏特露将书放回了原位。但她无法停止思考书中的内容。支线进度+1。', effect: (g) => { g.data.story.personalQuests['夏特露'].progress = 1; g.data.story.personalQuests['夏特露'].unlockDay = g.data.day + 2; g.log('📚 夏特露无法忘记那本书。', 'story'); } }
+            ]},
+            { stage: 2, text: `夏特露发现禁书中记载了一种能够改变世界的力量。但她需要付出代价。
+"知识总是有代价的……我愿意承担。"`, options: [
+                { text: '🔮 "接受这个代价。"', result: '夏特露获得了禁忌的知识。声望+20，防御力+5。', effect: (g) => { g.addFame(20); g.data.members[1].def += 5; g.data.story.personalQuests['夏特露'].progress = 2; g.data.story.personalQuests['夏特露'].unlockDay = g.data.day + 3; g.log('🔮 夏特露获得了禁忌的知识。', 'loot'); } },
+                { text: '🛡️ "寻找更安全的方式。"', result: '夏特露找到了另一条道路。获得500金币。', effect: (g) => { g.data.gold += 500; g.data.story.personalQuests['夏特露'].progress = 2; g.data.story.personalQuests['夏特露'].unlockDay = g.data.day + 3; g.log('💰 夏特露找到了更安全的方式。', 'loot'); } }
+            ]},
+            { stage: 3, text: `夏特露终于解读了禁书的核心秘密——原来那是一个关于"未来视"的预言。
+"我看到了一切……我会用它来保护大家。"`, options: [
+                { text: '🔮 "成为新世界的引路人。"', result: '夏特露完成了她的支线！获得专属武器"预言之书"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['夏特露'].completed = true; g.data.story.personalQuests['夏特露'].progress = 3; const w = { name: '预言之书', emoji: '🔮', atk: 48, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 夏特露获得了专属武器"预言之书"！', 'weapon'); } }
+            ]}
+        ],
+        '弗子': [
+            { stage: 1, text: `弗子在训练时突然想起了自己作为魔王的过往。
+"我曾经拥有整个王国……但现在……"
+他陷入了沉思。`, options: [
+                { text: '👑 "王者的回忆。"', result: '弗子开始回忆起自己的过去。支线进度+1。', effect: (g) => { g.data.story.personalQuests['弗子'].progress = 1; g.data.story.personalQuests['弗子'].unlockDay = g.data.day + 2; g.log('👑 弗子回忆起过往。', 'story'); } },
+                { text: '🤝 "现在的你也很强大。"', result: '弗子感受到了伙伴的温暖。支线进度+1。', effect: (g) => { g.data.story.personalQuests['弗子'].progress = 1; g.data.story.personalQuests['弗子'].unlockDay = g.data.day + 2; g.log('🤝 弗子感受到了温暖。', 'story'); } }
+            ]},
+            { stage: 2, text: `弗子决定回到自己曾经的领地。那里已经变成了一片废墟。
+"一切都结束了……但新的故事正在开始。"`, options: [
+                { text: '🏰 "重建你的王国。"', result: '弗子开始规划重建。声望+15，攻击力+5。', effect: (g) => { g.addFame(15); g.data.members[2].baseAtk += 5; g.data.members[2].atk = g.data.members[2].baseAtk + (g.data.members[2].weapon ? g.data.members[2].weapon.atk : 0); g.data.story.personalQuests['弗子'].progress = 2; g.data.story.personalQuests['弗子'].unlockDay = g.data.day + 3; g.log('🏰 弗子开始重建。', 'loot'); } },
+                { text: '⚔️ "放下过去，向前看。"', result: '弗子决定放下过去。经验+100。', effect: (g) => { g.data.members[2].exp += 100; if (g.data.members[2].exp >= g.data.members[2].level * 50) g.levelUp(g.data.members[2]); g.data.story.personalQuests['弗子'].progress = 2; g.data.story.personalQuests['弗子'].unlockDay = g.data.day + 3; g.log('⚔️ 弗子放下了过去。', 'loot'); } }
+            ]},
+            { stage: 3, text: `弗子终于明白，真正的王者不是统治他人，而是守护他人。
+"我会用我的力量，守护这个新的家园。"`, options: [
+                { text: '👑 "欢迎回来，魔王。"', result: '弗子完成了他的支线！获得专属武器"王者之誓"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['弗子'].completed = true; g.data.story.personalQuests['弗子'].progress = 3; const w = { name: '王者之誓', emoji: '👑', atk: 52, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 弗子获得了专属武器"王者之誓"！', 'weapon'); } }
+            ]}
+        ],
+        '卡莲': [
+            { stage: 1, text: `卡莲在祈祷时听到了一个声音，质疑她的信仰。
+"圣光……真的是正确的吗？"
+她的信念开始动摇。`, options: [
+                { text: '🕊️ "坚定你的信仰。"', result: '卡莲坚定了信念。支线进度+1。', effect: (g) => { g.data.story.personalQuests['卡莲'].progress = 1; g.data.story.personalQuests['卡莲'].unlockDay = g.data.day + 2; g.log('🕊️ 卡莲坚定了信仰。', 'story'); } },
+                { text: '🤔 "质疑是思考的开始。"', result: '卡莲开始重新审视自己的信仰。支线进度+1。', effect: (g) => { g.data.story.personalQuests['卡莲'].progress = 1; g.data.story.personalQuests['卡莲'].unlockDay = g.data.day + 2; g.log('🤔 卡莲开始思考。', 'story'); } }
+            ]},
+            { stage: 2, text: `卡莲发现圣光教会的历史中隐藏着黑暗的秘密。
+"原来……我一直在被蒙蔽。"`, options: [
+                { text: '🔥 "揭露真相。"', result: '卡莲决定揭露教会的秘密。声望+20，防御力+5。', effect: (g) => { g.addFame(20); g.data.members[3].def += 5; g.data.story.personalQuests['卡莲'].progress = 2; g.data.story.personalQuests['卡莲'].unlockDay = g.data.day + 3; g.log('🔥 卡莲揭露了真相。', 'loot'); } },
+                { text: '🛡️ "选择宽容。"', result: '卡莲选择了原谅。获得圣光庇护（生命上限+20）。', effect: (g) => { g.data.members[3].maxHp += 20; g.data.members[3].hp = Math.min(g.data.members[3].hp + 20, g.data.members[3].maxHp); g.data.story.personalQuests['卡莲'].progress = 2; g.data.story.personalQuests['卡莲'].unlockDay = g.data.day + 3; g.log('🛡️ 卡莲获得了圣光庇护。', 'heal'); } }
+            ]},
+            { stage: 3, text: `卡莲最终明白，真正的圣光不在教会，而在人心。
+"我会成为自己的光。"`, options: [
+                { text: '🌟 "成为真正的圣骑士。"', result: '卡莲完成了她的支线！获得专属武器"圣光之心"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['卡莲'].completed = true; g.data.story.personalQuests['卡莲'].progress = 3; const w = { name: '圣光之心', emoji: '🌟', atk: 49, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 卡莲获得了专属武器"圣光之心"！', 'weapon'); } }
+            ]}
+        ],
+        '格林': [
+            { stage: 1, text: `格林在森林中发现了导师留下的箭矢。
+"导师……你到底在哪里？"
+他决定追寻导师的踪迹。`, options: [
+                { text: '🏹 "追寻导师的脚步。"', result: '格林开始追寻导师的踪迹。支线进度+1。', effect: (g) => { g.data.story.personalQuests['格林'].progress = 1; g.data.story.personalQuests['格林'].unlockDay = g.data.day + 2; g.log('🏹 格林开始追寻导师。', 'story'); } },
+                { text: '📖 "记录下这一切。"', result: '格林开始写日记。支线进度+1。', effect: (g) => { g.data.story.personalQuests['格林'].progress = 1; g.data.story.personalQuests['格林'].unlockDay = g.data.day + 2; g.log('📖 格林开始写日记。', 'story'); } }
+            ]},
+            { stage: 2, text: `格林找到了导师的营地，但那里只剩下了一封信。
+"格林，当你看到这封信时，我已经去了深渊。不要来找我。"`, options: [
+                { text: '🔥 "去深渊找导师。"', result: '格林决定前往深渊。攻击力+5，速度+5。', effect: (g) => { g.data.members[4].baseAtk += 5; g.data.members[4].atk = g.data.members[4].baseAtk + (g.data.members[4].weapon ? g.data.members[4].weapon.atk : 0); g.data.members[4].spd += 5; g.data.story.personalQuests['格林'].progress = 2; g.data.story.personalQuests['格林'].unlockDay = g.data.day + 3; g.log('🔥 格林前往深渊。', 'loot'); } },
+                { text: '🕊️ "尊重导师的选择。"', result: '格林理解了导师的用意。声望+15。', effect: (g) => { g.addFame(15); g.data.story.personalQuests['格林'].progress = 2; g.data.story.personalQuests['格林'].unlockDay = g.data.day + 3; g.log('🕊️ 格林理解了导师。', 'loot'); } }
+            ]},
+            { stage: 3, text: `格林在深渊边缘找到了导师的遗物——一把刻着"游侠"的长弓。
+"导师……我会继承你的意志。"`, options: [
+                { text: '🏹 "成为新的游侠传说。"', result: '格林完成了他的支线！获得专属武器"游侠之弓"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['格林'].completed = true; g.data.story.personalQuests['格林'].progress = 3; const w = { name: '游侠之弓', emoji: '🏹', atk: 47, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 格林获得了专属武器"游侠之弓"！', 'weapon'); } }
+            ]}
+        ],
+        '零': [
+            { stage: 1, text: `零在夜深人静时听到了来自深渊的低语。
+"来……到我这里来……"
+那声音充满了诱惑。`, options: [
+                { text: '⚫ "回应那声音。"', result: '零开始与深渊对话。支线进度+1。', effect: (g) => { g.data.story.personalQuests['零'].progress = 1; g.data.story.personalQuests['零'].unlockDay = g.data.day + 2; g.log('⚫ 零与深渊对话。', 'story'); } },
+                { text: '🛡️ "抵抗那声音。"', result: '零选择抵抗深渊的诱惑。支线进度+1。', effect: (g) => { g.data.story.personalQuests['零'].progress = 1; g.data.story.personalQuests['零'].unlockDay = g.data.day + 2; g.log('🛡️ 零抵抗了深渊。', 'story'); } }
+            ]},
+            { stage: 2, text: `零终于理解了深渊的本质——它不是邪恶，而是虚无。
+"虚无……并不代表不存在，而是代表无限的可能。"`, options: [
+                { text: '🌌 "拥抱虚无。"', result: '零领悟了虚无的真谛。攻击力+8，速度+5。', effect: (g) => { g.data.members[5].baseAtk += 8; g.data.members[5].atk = g.data.members[5].baseAtk + (g.data.members[5].weapon ? g.data.members[5].weapon.atk : 0); g.data.members[5].spd += 5; g.data.story.personalQuests['零'].progress = 2; g.data.story.personalQuests['零'].unlockDay = g.data.day + 3; g.log('🌌 零领悟了虚无。', 'loot'); } },
+                { text: '🕊️ "超越虚无。"', result: '零超越了虚无。声望+20。', effect: (g) => { g.addFame(20); g.data.story.personalQuests['零'].progress = 2; g.data.story.personalQuests['零'].unlockDay = g.data.day + 3; g.log('🕊️ 零超越了虚无。', 'loot'); } }
+            ]},
+            { stage: 3, text: `零终于站在了深渊之门前。她明白了自己的使命——成为连接存在与虚无的桥梁。
+"我既是虚无，也是存在。"`, options: [
+                { text: '⚫ "成为桥梁。"', result: '零完成了她的支线！获得专属武器"虚无之钥"（传奇品质）。', effect: (g) => { g.data.story.personalQuests['零'].completed = true; g.data.story.personalQuests['零'].progress = 3; const w = { name: '虚无之钥', emoji: '⚫', atk: 55, quality: 'legendary' }; g.data.weapons.push(w); g.log('👑 零获得了专属武器"虚无之钥"！', 'weapon'); } }
+            ]}
+        ]
+    },
+
+    currentSlot: null,
+    saveMode: 'new',
+    storyCooldown: 0,
+
+    // ----- 物品系统 -----
+    getItemCount(itemId) { return this.data.items[itemId] || 0; },
+    addItem(itemId, count = 1) { this.data.items[itemId] = (this.data.items[itemId] || 0) + count; },
+    removeItem(itemId, count = 1) {
+        if ((this.data.items[itemId] || 0) < count) return false;
+        this.data.items[itemId] -= count;
+        if (this.data.items[itemId] <= 0) delete this.data.items[itemId];
+        return true;
+    },
+    useItem(itemId) {
+        const itemDef = ITEM_TYPES[itemId];
+        if (!itemDef) return false;
+        if (this.getItemCount(itemId) <= 0) { this.notify('没有该物品！'); return false; }
+        const aliveMembers = this.data.members.filter(m => m.hp > 0);
+        const player = aliveMembers.length > 0 ? aliveMembers[0] : this.data.members[0];
+        if (itemDef.effect === 'heal') {
+            const healAmt = Math.floor(itemDef.value + (Math.random() * 40 - 20));
+            player.hp = Math.min(player.maxHp, player.hp + healAmt);
+            this.removeItem(itemId, 1);
+            this.log(`💚 使用 ${itemDef.name}，恢复 ${healAmt} HP`, 'heal');
+            this.notify(`恢复 ${healAmt} HP`);
+            this.updateUI();
+            return true;
+        } else if (itemDef.effect === 'buff_atk') {
+            this.data.buffs.atk = { value: itemDef.value, duration: itemDef.duration, remaining: itemDef.duration };
+            this.removeItem(itemId, 1);
+            this.log(`💪 使用 ${itemDef.name}，攻击力+${itemDef.value*100}% 持续${itemDef.duration}场战斗`, 'item');
+            this.notify(`攻击力提升 ${itemDef.value*100}%！`);
+            return true;
+        } else if (itemDef.effect === 'buff_def') {
+            this.data.buffs.def = { value: itemDef.value, duration: itemDef.duration, remaining: itemDef.duration };
+            this.removeItem(itemId, 1);
+            this.log(`🛡️ 使用 ${itemDef.name}，防御力+${itemDef.value*100}% 持续${itemDef.duration}场战斗`, 'item');
+            this.notify(`防御力提升 ${itemDef.value*100}%！`);
+            return true;
+        } else if (itemDef.effect === 'exp_gain') {
+            const exp = itemDef.value;
+            this.data.members.forEach(m => { m.exp += exp; if (m.exp >= m.level * 50) this.levelUp(m); });
+            this.removeItem(itemId, 1);
+            this.log(`📜 使用 ${itemDef.name}，全体获得 ${exp} 经验`, 'item');
+            this.notify(`全体获得 ${exp} 经验！`);
+            this.updateUI();
+            return true;
+        } else if (itemDef.effect === 'buff_luck') {
+            this.data.buffs.luck = { value: itemDef.value, duration: itemDef.duration, remaining: itemDef.duration };
+            this.removeItem(itemId, 1);
+            this.log(`🍀 使用 ${itemDef.name}，掉落率+${itemDef.value*100}% 持续${itemDef.duration}场战斗`, 'item');
+            this.notify(`掉落率提升 ${itemDef.value*100}%！`);
+            return true;
+        } else if (itemDef.effect === 'revive') {
+            this.data.buffs.revive = { value: 1, duration: 1, remaining: 1 };
+            this.removeItem(itemId, 1);
+            this.log(`💫 使用 ${itemDef.name}，获得一次复活机会`, 'item');
+            this.notify(`获得一次复活机会！`);
+            return true;
+        }
+        return false;
+    },
+    useItemInBattle(itemId) {
+        this.closeGenericModal();
+        if (this.useItem(itemId)) {
+            this.updateUI();
+            this.saveToSlot(this.currentSlot);
+            const enemy = this.data.currentEnemy;
+            if (enemy && enemy.hp > 0) {
+                this.enemyTurn();
+                this.updateBattleUI();
+            }
+        }
+    },
+    openItemBag() {
+        const modal = document.getElementById('generic-modal');
+        document.getElementById('generic-modal-title').textContent = '🎒 物品背包';
+        let html = `<div style="color:#a0aec0;font-size:13px;margin-bottom:10px;">使用物品提升战斗能力</div>`;
+        const hasItems = Object.keys(this.data.items).length > 0;
+        if (!hasItems) {
+            html += `<div style="color:#718096;text-align:center;padding:20px;">背包空空如也<br>探索、战斗或商店获取物品</div>`;
+        } else {
+            html += `<div class="item-grid">`;
+            for (const [id, count] of Object.entries(this.data.items)) {
+                if (count <= 0) continue;
+                const def = ITEM_TYPES[id];
+                if (!def) continue;
+                const canUse = ['heal', 'buff_atk', 'buff_def', 'exp_gain', 'buff_luck', 'revive'].includes(def.effect);
+                html += `
+                    <div class="item-card">
+                        <div class="item-icon">${def.icon}</div>
+                        <div class="item-name">${def.name}</div>
+                        <div class="item-count">×${count}</div>
+                        <div class="item-desc">${def.desc}</div>
+                        ${canUse ? `<button class="item-use-btn" onclick="game.useItemFromBag('${id}')">使用</button>` : ''}
+                    </div>
+                `;
+            }
+            html += `</div>`;
+        }
+        document.getElementById('generic-modal-content').innerHTML = html;
+        modal.classList.add('active');
+    },
+    useItemFromBag(itemId) {
+        if (this.useItem(itemId)) {
+            this.openItemBag();
+            this.updateUI();
+            this.saveToSlot(this.currentSlot);
+        }
+    },
+    closeGenericModal() { document.getElementById('generic-modal').classList.remove('active'); },
+
+    // ----- 图鉴系统 -----
+    initBestiary() {
+        this.enemyTemplates.forEach(e => {
+            if (!this.data.bestiary[e.name]) {
+                this.data.bestiary[e.name] = { count: 0, unlocked: false };
+            }
+        });
+    },
+    recordBestiary(enemyName) {
+        if (!this.data.bestiary[enemyName]) {
+            this.data.bestiary[enemyName] = { count: 0, unlocked: false };
+        }
+        this.data.bestiary[enemyName].count++;
+        if (!this.data.bestiary[enemyName].unlocked) {
+            this.data.bestiary[enemyName].unlocked = true;
+            this.log(`📖 图鉴解锁: ${enemyName}`, 'bestiary');
+            this.notify(`📖 图鉴解锁: ${enemyName}！`);
+            const unlockedCount = Object.values(this.data.bestiary).filter(e => e.unlocked).length;
+            if (unlockedCount >= this.enemyTemplates.length) {
+                this.unlockAchievement('bestiaryMaster');
+            }
+        }
+    },
+    openBestiary() {
+        const modal = document.getElementById('generic-modal');
+        document.getElementById('generic-modal-title').textContent = '📖 怪物图鉴';
+        let html = `<div style="color:#a0aec0;font-size:13px;margin-bottom:10px;">记录遭遇过的敌人 (${Object.values(this.data.bestiary).filter(e=>e.unlocked).length}/${this.enemyTemplates.length})</div>`;
+        html += `<div class="bestiary-grid">`;
+        this.enemyTemplates.forEach(e => {
+            const entry = this.data.bestiary[e.name] || { count: 0, unlocked: false };
+            const unlocked = entry.unlocked;
+            html += `
+                <div class="bestiary-entry ${unlocked ? 'unlocked' : 'locked'}">
+                    <div class="entry-emoji">${unlocked ? e.emoji : '❓'}</div>
+                    <div class="entry-info">
+                        <div class="entry-name">${unlocked ? e.name : '???'}</div>
+                        <div class="entry-count">${unlocked ? `击败 ${entry.count} 次` : '未发现'}</div>
+                        <span class="entry-tag" style="background:${e.tag === 'BOSS' ? '#e53e3e' : e.tag === '终极' ? '#000' : '#4a5568'};color:#fff;">${unlocked ? e.tag : '???'}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        document.getElementById('generic-modal-content').innerHTML = html;
+        modal.classList.add('active');
+    },
+
+    // ----- 声望商店 -----
+    openReputationShop() {
+        const modal = document.getElementById('generic-modal');
+        document.getElementById('generic-modal-title').textContent = '🏪 声望商店';
+        const fame = this.data.fame;
+        const level = this.getFameLevel();
+        const shopItems = [
+            { id: 'attack_potion', name: '力量药剂', icon: '💪', desc: '攻击+30% 持续3场', cost: 50, limit: 3, itemId: 'attack_potion' },
+            { id: 'defense_potion', name: '守护药剂', icon: '🛡️', desc: '防御+30% 持续3场', cost: 50, limit: 3, itemId: 'defense_potion' },
+            { id: 'exp_scroll', name: '经验卷轴', icon: '📜', desc: '全体+50经验', cost: 30, limit: 5, itemId: 'exp_scroll' },
+            { id: 'luck_charm', name: '幸运护符', icon: '🍀', desc: '掉落率+20% 持续3场', cost: 60, limit: 2, itemId: 'luck_charm' },
+            { id: 'revive_potion', name: '复活药剂', icon: '💫', desc: '获得一次复活机会', cost: 100, limit: 1, itemId: 'revive_potion' },
+            { id: 'enchant_scroll', name: '随机附魔卷轴', icon: '🔮', desc: '随机获得一种附魔', cost: 80, limit: 3, itemId: null, action: 'random_enchant' },
+            { id: 'talent_point', name: '天赋点', icon: '🌳', desc: '+1天赋点', cost: 120, limit: 3, itemId: null, action: 'talent_point' }
+        ];
+        let html = `<div style="color:#a0aec0;font-size:13px;margin-bottom:10px;">当前声望: <span style="color:#f6e05e;font-weight:bold;">${fame}</span> | 等级: ${level}</div>`;
+        html += `<div class="shop-grid">`;
+        shopItems.forEach(item => {
+            const purchased = this.data.reputationShop.purchased[item.id] || 0;
+            const isLimitReached = purchased >= item.limit;
+            const canBuy = fame >= item.cost && !isLimitReached;
+            const btnClass = isLimitReached ? 'purchased' : '';
+            html += `
+                <div class="shop-item">
+                    <div class="shop-info">
+                        <div class="shop-name">${item.icon} ${item.name}</div>
+                        <div class="shop-desc">${item.desc}</div>
+                        <div style="font-size:11px;color:#718096;">剩余: ${item.limit - purchased}/${item.limit}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="shop-cost">${item.cost}⭐</span>
+                        <button class="shop-btn ${btnClass}" onclick="game.buyReputationItem('${item.id}')" ${!canBuy ? 'disabled' : ''}>
+                            ${isLimitReached ? '已购完' : '兑换'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        document.getElementById('generic-modal-content').innerHTML = html;
+        modal.classList.add('active');
+    },
+    buyReputationItem(shopId) {
+        const shopItems = {
+            'attack_potion': { cost: 50, itemId: 'attack_potion', limit: 3 },
+            'defense_potion': { cost: 50, itemId: 'defense_potion', limit: 3 },
+            'exp_scroll': { cost: 30, itemId: 'exp_scroll', limit: 5 },
+            'luck_charm': { cost: 60, itemId: 'luck_charm', limit: 2 },
+            'revive_potion': { cost: 100, itemId: 'revive_potion', limit: 1 },
+            'enchant_scroll': { cost: 80, itemId: null, limit: 3, action: 'random_enchant' },
+            'talent_point': { cost: 120, itemId: null, limit: 3, action: 'talent_point' }
+        };
+        const item = shopItems[shopId];
+        if (!item) return;
+        const purchased = this.data.reputationShop.purchased[shopId] || 0;
+        if (purchased >= item.limit) { this.notify('已购买上限！'); return; }
+        if (this.data.fame < item.cost) { this.notify('声望不足！'); return; }
+        this.data.fame -= item.cost;
+        this.data.reputationShop.purchased[shopId] = purchased + 1;
+        if (item.itemId) {
+            this.addItem(item.itemId, 1);
+            this.notify(`✅ 兑换成功！获得 ${ITEM_TYPES[item.itemId]?.name || item.itemId}`);
+        } else if (item.action === 'random_enchant') {
+            const ench = ENCHANT_TYPES[Math.floor(Math.random() * ENCHANT_TYPES.length)];
+            this.data.enchant.scrolls[ench.id] = (this.data.enchant.scrolls[ench.id] || 0) + 1;
+            this.notify(`✅ 获得 ${ench.name} 附魔卷轴！`);
+        } else if (item.action === 'talent_point') {
+            this.data.members[0].talentPoints = (this.data.members[0].talentPoints || 0) + 1;
+            this.notify(`✅ 获得1点天赋点！`);
+        }
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+        this.openReputationShop();
+    },
+
+    // ----- 无尽之塔 -----
+    enterTower() {
+        if (this.data.battlesToday >= this.data.maxBattlesPerDay) { this.notify('今天战斗次数已用尽！'); return; }
+        const floor = this.data.tower.floor;
+        if (floor > this.data.tower.maxFloor) { this.notify('🏆 你已经打通了无尽之塔！'); return; }
+        const enemyData = getTowerEnemy(floor);
+        this.data.currentEnemy = {
+            templateIndex: -1, name: `塔层 ${floor} · ${enemyData.emoji}`, emoji: enemyData.emoji,
+            maxHp: enemyData.hp, hp: enemyData.hp, atk: enemyData.atk, exp: enemyData.exp, gold: enemyData.gold,
+            tag: enemyData.tag, tagClass: enemyData.tag === 'BOSS' ? 'tag-boss' : 'tag-normal',
+            isTower: true, floor: floor, bossType: enemyData.bossType || null,
+            originalName: enemyData.tag === 'BOSS' ? `塔层${floor}·${enemyData.bossType||'BOSS'}` : `塔层${floor}`
+        };
+        this.switchScene('battle');
+        this.log(`🏰 进入无尽之塔第 ${floor} 层！`, 'tower');
+        if (enemyData.bossType) {
+            this.log(`💀 BOSS 词缀: ${enemyData.bossType}`, 'boss');
+            document.getElementById('battle-title').textContent = `🏰 塔层 ${floor} · ${enemyData.bossType} BOSS`;
+        } else {
+            document.getElementById('battle-title').textContent = `🏰 无尽之塔 · 第 ${floor} 层`;
+        }
+        document.getElementById('battle-title').style.color = '#f6ad55';
+        this.updateBattleUI();
+    },
+    towerWin() {
+        const floor = this.data.tower.floor;
+        const isBoss = floor % 10 === 0;
+        let coins = isBoss ? 30 + floor * 2 : 8 + floor;
+        if (floor % 5 === 0) coins += 15;
+        this.data.tower.coins += coins;
+        this.notify(`🏰 通过第 ${floor} 层！获得 ${coins} 塔币`);
+        this.log(`🏰 塔币 +${coins}，当前 ${this.data.tower.coins}`, 'tower');
+        if (floor > this.data.tower.highScore) this.data.tower.highScore = floor;
+        this.data.tower.floor++;
+        this.data.battlesToday++;
+        this.data.stats.totalBattles++;
+        this.data.stats.totalWins++;
+        if (isBoss) {
+            this.data.tower.coins += 40;
+            this.notify(`🎁 BOSS层额外奖励 40 塔币！`);
+            if (Math.random() < 0.35) {
+                const ench = ENCHANT_TYPES[Math.floor(Math.random() * ENCHANT_TYPES.length)];
+                this.data.enchant.scrolls[ench.id] = (this.data.enchant.scrolls[ench.id] || 0) + 1;
+                this.notify(`📜 获得附魔卷轴: ${ench.name}！`);
+                this.log(`📜 获得 ${ench.name} 附魔卷轴`, 'enchant');
+            }
+        }
+        // 天赋点给随机存活成员
+        if (floor % 5 === 0 && floor > 0) {
+            const alive = this.data.members.filter(m => m.hp > 0);
+            if (alive.length > 0) {
+                const luckyMember = alive[Math.floor(Math.random() * alive.length)];
+                luckyMember.talentPoints = (luckyMember.talentPoints || 0) + 1;
+                this.notify(`🌳 塔层 ${floor} 奖励天赋点！${luckyMember.name} 获得了1点天赋点！`);
+            }
+        }
+        if (this.data.tower.floor > this.data.tower.maxFloor) this.unlockAchievement('towerMaster');
+        const enemyName = this.data.currentEnemy?.originalName || `塔层${floor}`;
+        this.recordBestiary(enemyName);
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+        if (this.data.tower.floor > this.data.tower.maxFloor) {
+            this.notify('🏆 恭喜你通关了无尽之塔！');
+            this.switchScene('guild');
+            return;
+        }
+        if (this.data.battlesToday < this.data.maxBattlesPerDay) {
+            setTimeout(() => {
+                if (confirm(`第 ${this.data.tower.floor} 层等待挑战，是否继续？`)) this.enterTower();
+                else this.switchScene('guild');
+            }, 300);
+        } else this.switchScene('guild');
+    },
+    resetTower() {
+        if (this.data.tower.dailyReset === this.data.day) { this.notify('今天已经重置过塔进度了！'); return; }
+        if (this.data.tower.floor <= 1) { this.notify('塔已经在第一层了。'); return; }
+        this.data.tower.floor = 1;
+        this.data.tower.dailyReset = this.data.day;
+        this.notify('🔄 无尽之塔已重置到第1层！');
+        this.log('🔄 塔进度重置', 'tower');
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+
+    // ----- 武器附魔（使用 weapon.enchant） -----
+    applyEnchant(weaponIndex, enchantId) {
+        if (weaponIndex < 0 || weaponIndex >= this.data.weapons.length) { this.notify('武器不存在！'); return; }
+        const weapon = this.data.weapons[weaponIndex];
+        const enchant = ENCHANT_TYPES.find(e => e.id === enchantId);
+        if (!enchant) return;
+        if ((this.data.enchant.scrolls[enchantId] || 0) <= 0) { this.notify(`没有 ${enchant.name} 附魔卷轴！`); return; }
+        if (weapon.enchant) {
+            this.data.enchant.scrolls[weapon.enchant] = (this.data.enchant.scrolls[weapon.enchant] || 0) + 1;
+        }
+        this.data.enchant.scrolls[enchantId]--;
+        weapon.enchant = enchantId;
+        this.notify(`✨ 武器附魔成功: ${enchant.name}！`);
+        this.log(`✨ 武器附魔: ${enchant.name} (${enchant.desc})`, 'enchant');
+        const enchants = new Set();
+        this.data.weapons.forEach(w => { if (w.enchant) enchants.add(w.enchant); });
+        if (enchants.size >= 8) this.unlockAchievement('enchantMaster');
+        this.renderWeapons();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    removeEnchant(weaponIndex) {
+        const weapon = this.data.weapons[weaponIndex];
+        if (!weapon || !weapon.enchant) { this.notify('该武器没有附魔。'); return; }
+        const enchantId = weapon.enchant;
+        const enchant = ENCHANT_TYPES.find(e => e.id === enchantId);
+        delete weapon.enchant;
+        this.data.enchant.scrolls[enchantId] = (this.data.enchant.scrolls[enchantId] || 0) + 1;
+        this.notify(`🔮 已移除附魔: ${enchant?.name || '未知'}`);
+        this.renderWeapons();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    showEnchantModal(weaponIndex) {
+        const modal = document.getElementById('story-modal');
+        document.getElementById('story-modal-title').textContent = '🔮 选择附魔';
+        let html = `<div style="color:#a0aec0;margin-bottom:12px;">为 <strong>${this.data.weapons[weaponIndex]?.name}</strong> 选择附魔</div>`;
+        let hasScroll = false;
+        ENCHANT_TYPES.forEach(ench => {
+            const count = this.data.enchant.scrolls[ench.id] || 0;
+            if (count > 0) hasScroll = true;
+            html += `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:#0d1117;padding:8px 12px;border-radius:4px;margin:4px 0;">
+                    <div><span>${ench.icon} ${ench.name}</span><span style="font-size:11px;color:#718096;display:block;">${ench.desc}</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="color:#68d391;">×${count}</span>
+                        <button onclick="game.applyEnchant(${weaponIndex}, '${ench.id}')" style="padding:4px 12px;background:#2b6cb0;border:none;border-radius:4px;color:#fff;cursor:pointer;font-size:12px;" ${count <= 0 ? 'disabled' : ''}>附魔</button>
+                    </div>
+                </div>`;
+        });
+        if (!hasScroll) html += `<div style="color:#fc8181;text-align:center;padding:10px;">没有附魔卷轴，请前往塔币商店购买</div>`;
+        html += `<button onclick="game.closeShop()" style="width:100%;margin-top:15px;padding:10px;background:#2d3748;border:1px solid #4a5568;border-radius:4px;color:#e2e8f0;cursor:pointer;">关闭</button>`;
+        html += `<button onclick="game.openShop()" style="width:100%;margin-top:8px;padding:10px;background:#f6ad55;border:1px solid #f6ad55;border-radius:4px;color:#000;cursor:pointer;font-weight:bold;">🏪 前往商店</button>`;
+        document.getElementById('story-modal-text').innerHTML = html;
+        document.getElementById('story-options-container').innerHTML = '';
+        modal.classList.add('active');
+    },
+
+    // ----- 塔币商店 -----
+    openShop() {
+        const modal = document.getElementById('story-modal');
+        document.getElementById('story-modal-title').textContent = '🏪 塔币兑换商店';
+        let html = `
+            <div style="color:#a0aec0;margin-bottom:16px;">当前塔币: <span style="color:#f6e05e;font-size:20px;font-weight:bold;">${this.data.tower.coins}</span></div>
+            <div style="border-bottom:1px solid #4a5568;margin-bottom:12px;padding-bottom:8px;color:#f6e05e;">📜 附魔卷轴</div>`;
+        ENCHANT_TYPES.forEach(ench => {
+            const price = Math.floor(ench.price * 0.8);
+            const owned = this.data.enchant.scrolls[ench.id] || 0;
+            html += `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:#0d1117;padding:8px 12px;border-radius:4px;margin:4px 0;">
+                    <div><span>${ench.icon} ${ench.name}</span><span style="font-size:11px;color:#718096;display:block;">${ench.desc}</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="color:#f6e05e;">${price}</span>
+                        <button onclick="game.buyScroll('${ench.id}')" style="padding:4px 12px;background:#2b6cb0;border:none;border-radius:4px;color:#fff;cursor:pointer;font-size:12px;">购买</button>
+                        ${owned > 0 ? `<span style="color:#68d391;font-size:11px;">×${owned}</span>` : ''}
+                    </div>
+                </div>`;
+        });
+        html += `<div style="border-bottom:1px solid #4a5568;margin:12px 0;padding-bottom:8px;color:#f6e05e;">🎒 消耗品</div>`;
+        const shopItems = [
+            { id: 'attack_potion', name: '力量药剂', icon: '💪', price: 40 },
+            { id: 'defense_potion', name: '守护药剂', icon: '🛡️', price: 40 },
+            { id: 'exp_scroll', name: '经验卷轴', icon: '📜', price: 25 },
+            { id: 'luck_charm', name: '幸运护符', icon: '🍀', price: 50 }
+        ];
+        shopItems.forEach(item => {
+            html += `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:#0d1117;padding:8px 12px;border-radius:4px;margin:4px 0;">
+                    <div><span>${item.icon} ${item.name}</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="color:#f6e05e;">${item.price}</span>
+                        <button onclick="game.buyShopItem('${item.id}')" style="padding:4px 12px;background:#2b6cb0;border:none;border-radius:4px;color:#fff;cursor:pointer;font-size:12px;">购买</button>
+                    </div>
+                </div>`;
+        });
+        html += `<button onclick="game.closeShop()" style="width:100%;margin-top:15px;padding:10px;background:#2d3748;border:1px solid #4a5568;border-radius:4px;color:#e2e8f0;cursor:pointer;">关闭商店</button>`;
+        document.getElementById('story-modal-text').innerHTML = html;
+        document.getElementById('story-options-container').innerHTML = '';
+        modal.classList.add('active');
+    },
+    closeShop() { document.getElementById('story-modal').classList.remove('active'); },
+    buyScroll(enchantId) {
+        const enchant = ENCHANT_TYPES.find(e => e.id === enchantId);
+        if (!enchant) return;
+        const price = Math.floor(enchant.price * 0.8);
+        if (this.data.tower.coins < price) { this.notify('塔币不足！'); return; }
+        this.data.tower.coins -= price;
+        this.data.enchant.scrolls[enchantId] = (this.data.enchant.scrolls[enchantId] || 0) + 1;
+        this.notify(`📜 购买了 ${enchant.name} 附魔卷轴！`);
+        this.openShop();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    buyShopItem(itemId) {
+        const prices = { attack_potion: 40, defense_potion: 40, exp_scroll: 25, luck_charm: 50 };
+        const price = prices[itemId];
+        if (!price) return;
+        if (this.data.tower.coins < price) { this.notify('塔币不足！'); return; }
+        this.data.tower.coins -= price;
+        this.addItem(itemId, 1);
+        this.notify(`✅ 购买了 ${ITEM_TYPES[itemId]?.name || itemId}`);
+        this.openShop();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+
+    // ----- 声望 & 天赋 -----
+    getFameLevel() {
+        const fame = this.data.fame;
+        let level = 1;
+        for (let i = this.fameLevels.length - 1; i >= 0; i--) {
+            if (fame >= this.fameLevels[i].need) { level = this.fameLevels[i].level; break; }
+        }
+        return level;
+    },
+    getFameLevelData() { return this.fameLevels.find(l => l.level === this.getFameLevel()) || this.fameLevels[0]; },
+    getNextFameLevel() { return this.fameLevels.find(l => l.level === this.getFameLevel() + 1) || null; },
+    addFame(amount) { this.data.fame += amount; this.data.stats.totalFameEarned += amount; this.updateFameDisplay(); this.checkFameAchievements(); },
+    updateFameDisplay() {
+        const level = this.getFameLevel();
+        const data = this.getFameLevelData();
+        const next = this.getNextFameLevel();
+        document.getElementById('fame-title').textContent = data.title;
+        document.getElementById('fame-value').textContent = this.data.fame;
+        document.getElementById('fame-level-num').textContent = level;
+        document.getElementById('fame-next-need').textContent = next ? next.need : 'MAX';
+    },
+    checkFameAchievements() { if (this.data.fame >= 100) this.unlockAchievement('famousGuild'); },
+
+    showMemberDetail(index) {
+        const member = this.data.members[index];
+        if (!member) return;
+        const modal = document.getElementById('member-detail-modal');
+        document.getElementById('detail-member-name').textContent = `${member.emoji} ${member.name} - 天赋树`;
+        const container = document.getElementById('detail-member-content');
+        container.innerHTML = '';
+        const infoDiv = document.createElement('div');
+        infoDiv.style.cssText = 'color:#a0aec0;font-size:13px;margin-bottom:12px;';
+        infoDiv.innerHTML = `<div>等级 Lv.${member.level} | 攻击 ${member.atk} | 防御 ${member.def} | 速度 ${member.spd}</div>
+            <div style="color:#b794f4;">天赋点: <span style="color:#f6e05e;">${member.talentPoints}</span></div>`;
+        container.appendChild(infoDiv);
+        const talentDiv = document.createElement('div');
+        talentDiv.className = 'talent-panel';
+        talentDiv.style.borderColor = '#b794f4';
+        talentDiv.style.marginTop = '0';
+        const title = document.createElement('div');
+        title.className = 'talent-panel-title';
+        title.innerHTML = `<span>🌳 天赋路线</span><span class="talent-points">剩余点数: ${member.talentPoints}</span>`;
+        talentDiv.appendChild(title);
+        Object.entries(member.talents).forEach(([key, talent]) => {
+            const route = document.createElement('div');
+            route.className = 'talent-route';
+            const isMax = talent.level >= 3;
+            const canUpgrade = !isMax && member.talentPoints > 0;
+            route.innerHTML = `
+                <div class="talent-route-header"><span class="talent-route-name">${talent.name}</span><span class="talent-route-level">Lv.${talent.level}/3</span></div>
+                <div class="talent-route-desc">${talent.desc}</div>
+                <div class="talent-route-effects">${talent.effects.map((eff, i) => `<span class="talent-effect ${i < talent.level ? 'active' : ''}">${eff}</span>`).join('')}</div>
+                <button class="talent-upgrade-btn" onclick="game.upgradeTalent(${index}, '${key}')" ${!canUpgrade ? 'disabled' : ''}>${isMax ? '✅ 已满级' : '升级 (消耗1天赋点)'}</button>
+            `;
+            talentDiv.appendChild(route);
+        });
+        container.appendChild(talentDiv);
+        modal.classList.add('active');
+    },
+    closeMemberDetail() { document.getElementById('member-detail-modal').classList.remove('active'); },
+    upgradeTalent(memberIndex, routeKey) {
+        const member = this.data.members[memberIndex];
+        const talent = member.talents[routeKey];
+        if (!talent || talent.level >= 3) return;
+        if (member.talentPoints < 1) { this.notify('天赋点不足！'); return; }
+        member.talentPoints--;
+        talent.level++;
+        this.notify(`🌳 ${member.name} 的 ${talent.name} 升级到 Lv.${talent.level}！`);
+        this.log(`🌳 ${member.name} 的 ${talent.name} 升级到 Lv.${talent.level}`, 'talent');
+        this.applyTalentEffect(member, routeKey, talent.level);
+        let allMax = true;
+        Object.values(member.talents).forEach(t => { if (t.level < 3) allMax = false; });
+        if (allMax) this.unlockAchievement('talentMaster');
+        this.showMemberDetail(memberIndex);
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    applyTalentEffect(member, routeKey, level) {
+        const effects = {
+            '莉莉丝': { 'phantom': (m, lv) => { m.dodgeRate = lv * 0.1; m.comboRate = lv >= 2 ? 0.15 : 0; m.phantomStrike = lv >= 3; }, 'shadow': (m, lv) => { m.critRate = lv * 0.1; m.shadowDamage = lv >= 2 ? 0.2 : 0; m.lifeSteal = lv >= 3 ? 0.15 : 0; }, 'existence': (m, lv) => { if (lv >= 1) m.maxHp = Math.floor(m.baseMaxHp * (1 + 0.15 * lv)); m.revive = lv >= 3; } },
+            '夏特露': { 'knowledge': (m, lv) => { m.spellDamage = lv * 0.1; m.ignoreDefense = lv >= 2 ? 0.1 : 0; }, 'wisdom': (m, lv) => { m.healBonus = lv * 0.15; m.teamDefBonus = lv >= 2 ? 0.05 : 0; m.expBonus = lv >= 3 ? 0.1 : 0; }, 'secret': (m, lv) => { m.fateRevive = lv >= 3; } },
+            '弗子': { 'conquest': (m, lv) => { m.atkBonus = lv * 0.1; m.teamAtkBonus = lv >= 3 ? 0.1 : 0; }, 'dominion': (m, lv) => { m.defBonus = lv * 0.15; m.teamHpBonus = lv >= 2 ? 0.1 : 0; m.regen = lv >= 3 ? 0.05 : 0; }, 'legacy': (m, lv) => { m.expBonus = lv * 0.15; m.allStatBonus = lv >= 3 ? 0.05 : 0; } },
+            '卡莲': { 'light': (m, lv) => { m.healBonus = lv * 0.2; m.teamDefBonus = lv >= 2 ? 0.1 : 0; m.regenHeal = lv >= 3 ? 0.05 : 0; }, 'justice': (m, lv) => { m.judgmentDmg = lv * 0.15; m.bossDmgBonus = lv >= 3 ? 0.2 : 0; }, 'faith': (m, lv) => { if (lv >= 1) m.maxHp = Math.floor(m.baseMaxHp * (1 + 0.2 * lv)); m.revive = lv >= 3; } },
+            '格林': { 'marksman': (m, lv) => { m.critRate = lv * 0.15; m.rangedDmg = lv >= 2 ? 0.15 : 0; m.ignoreDodge = lv >= 3; }, 'hunter': (m, lv) => { m.eliteDmg = lv * 0.15; m.spdBonus = lv >= 2 ? 0.2 : 0; m.dodgeRate = lv >= 3 ? 0.2 : 0; }, 'wind': (m, lv) => { m.spdBonus = lv * 0.2; m.comboRate = lv >= 2 ? 0.2 : 0; m.extraAttack = lv >= 3; } },
+            '零': { 'void': (m, lv) => { m.voidEffect = lv * 0.3; m.lifeSteal = lv >= 2 ? 0.15 : 0; m.teamLifeSteal = lv >= 3 ? 0.1 : 0; }, 'abyss': (m, lv) => { m.shadowDmg = lv * 0.25; m.critDmg = lv >= 2 ? 0.3 : 0; m.weakenTarget = lv >= 3 ? 0.2 : 0; }, 'existence': (m, lv) => { m.teamAtk = lv * 0.08; m.defBonus = lv >= 2 ? 0.15 : 0; m.allStatBonus = lv >= 3 ? 0.08 : 0; } }
+        };
+        const charEffects = effects[member.name];
+        if (charEffects && charEffects[routeKey]) charEffects[routeKey](member, level);
+        this.updateMemberAtk();
+    },
+
+    // ----- 存档系统 -----
+    getSaveKey(slot) { return `silverShallots_save_v180_slot${slot}`; },
+    getSaveInfo(slot) {
+        const key = this.getSaveKey(slot);
+        const saved = localStorage.getItem(key);
+        if (!saved) return null;
+        try { const data = JSON.parse(saved); return { day: data.day || 1, gold: data.gold || 150, members: data.members ? data.members.length : 0, bossDefeated: data.bossDefeated ? data.bossDefeated.length : 0, ultimateDefeated: data.ultimateDefeated || false, version: data.version || 'V1.8.0', hasData: true }; } catch(e) { return null; }
+    },
+    loadSave(slot) {
+        const key = this.getSaveKey(slot);
+        const saved = localStorage.getItem(key);
+        if (!saved) return false;
+        try {
+            const parsed = JSON.parse(saved);
+            if (!parsed.stats) parsed.stats = { totalBattles: 0, totalWins: 0, totalGoldEarned: parsed.gold || 150, totalFameEarned: parsed.fame || 0, totalRests: 0, totalTrainings: 0, weaponsForged: 0 };
+            if (!parsed.achievements) parsed.achievements = this.data.achievements;
+            if (!parsed.story) parsed.story = { eventsTriggered: [], branchChoices: {}, personalQuests: this.data.story.personalQuests };
+            if (!parsed.story.branchChoices) parsed.story.branchChoices = {};
+            if (!parsed.tower) parsed.tower = { floor: 1, highScore: 0, dailyReset: 0, coins: 0, maxFloor: 100 };
+            if (!parsed.enchant) parsed.enchant = { scrolls: {} };
+            if (!parsed.items) parsed.items = {};
+            if (!parsed.bestiary) parsed.bestiary = {};
+            if (!parsed.reputationShop) parsed.reputationShop = { purchased: {} };
+            if (!parsed.buffs) parsed.buffs = {};
+            if (!parsed.ultimateDefeatedList) parsed.ultimateDefeatedList = [];
+            parsed.members.forEach(m => { if (!m.baseMaxHp) m.baseMaxHp = m.maxHp; });
+            const defaultTalents = {
+                '莉莉丝': { phantom: { level: 0, name: '幻影之路', desc: '强化闪避与连击', effects: ['闪避率+10%', '连击概率+15%', '幻影分身'] }, shadow: { level: 0, name: '暗影之路', desc: '强化暴击与暗影', effects: ['暴击率+10%', '暗影伤害+20%', '暗影形态'] }, existence: { level: 0, name: '存在之路', desc: '强化生存与团队', effects: ['生命上限+15%', '全队攻击+5%', '存在之证'] } },
+                '夏特露': { knowledge: { level: 0, name: '知识之路', desc: '强化法术与解析', effects: ['法术伤害+10%', '解析弱点', '全知'] }, wisdom: { level: 0, name: '智慧之路', desc: '强化辅助与治疗', effects: ['治疗量+15%', '全队防御+5%', '智慧光环'] }, secret: { level: 0, name: '秘术之路', desc: '强化禁术与预言', effects: ['禁术伤害+20%', '预言', '命运逆转'] } },
+                '弗子': { conquest: { level: 0, name: '征服之路', desc: '强化攻击与压制', effects: ['攻击力+10%', '压制', '魔王降临'] }, dominion: { level: 0, name: '统治之路', desc: '强化防御与统御', effects: ['防御力+15%', '统御', '不朽'] }, legacy: { level: 0, name: '遗产之路', desc: '强化记忆与传承', effects: ['经验+15%', '传承', '王者的记忆'] } },
+                '卡莲': { light: { level: 0, name: '圣光之路', desc: '强化治疗与守护', effects: ['治疗量+20%', '守护', '圣光庇护'] }, justice: { level: 0, name: '审判之路', desc: '强化制裁与净化', effects: ['制裁伤害+15%', '净化', '神圣审判'] }, faith: { level: 0, name: '信仰之路', desc: '强化信念与复活', effects: ['生命上限+20%', '信念', '圣光复活'] } },
+                '格林': { marksman: { level: 0, name: '射手之路', desc: '强化远程与暴击', effects: ['暴击率+15%', '远程伤害+15%', '百步穿杨'] }, hunter: { level: 0, name: '猎手之路', desc: '强化追踪与生存', effects: ['对精英/BOSS伤害+15%', '追踪', '生存本能'] }, wind: { level: 0, name: '疾风之路', desc: '强化速度与连击', effects: ['速度+20%', '连击概率+20%', '疾风骤雨'] } },
+                '零': { void: { level: 0, name: '虚无之路', desc: '强化吞噬与转化', effects: ['吞噬效果+30%', '转化', '虚无领域'] }, abyss: { level: 0, name: '深渊之路', desc: '强化暗影与毁灭', effects: ['暗影伤害+25%', '毁灭', '深渊凝视'] }, existence: { level: 0, name: '存在之路', desc: '强化连接与平衡', effects: ['全队攻击+8%', '平衡', '存在之桥'] } }
+            };
+            parsed.members.forEach(m => {
+                if (!m.talents) m.talents = defaultTalents[m.name] || { route1: { level: 0, name: '基础之路', desc: '基础天赋', effects: ['+5%攻击'] } };
+                if (m.talentPoints === undefined) m.talentPoints = 0;
+                ['dodgeRate','comboRate','critRate','shadowDamage','lifeSteal','revive','spellDamage','ignoreDefense','healBonus','teamDefBonus','expBonus','fateRevive','atkBonus','defBonus','teamAtkBonus','teamHpBonus','regen','allStatBonus','judgmentDmg','bossDmgBonus','regenHeal','rangedDmg','ignoreDodge','eliteDmg','spdBonus','extraAttack','voidEffect','teamLifeSteal','shadowDmg','critDmg','weakenTarget','teamAtk','phantomStrike'].forEach(prop => { if (m[prop] === undefined) m[prop] = 0; });
+            });
+            const memberNames = parsed.members.map(m => m.name);
+            if (!memberNames.includes('卡莲')) parsed.members.push({ name: '卡莲', class: '圣骑士', emoji: '⚔️', level: 4, exp: 0, hp: 110, maxHp: 110, atk: 14, def: 15, spd: 7, skill: '圣光审判', weapon: null, baseAtk: 14, talentPoints: 0, talents: defaultTalents['卡莲'] });
+            if (!memberNames.includes('格林')) parsed.members.push({ name: '格林', class: '游侠', emoji: '🏹', level: 3, exp: 0, hp: 85, maxHp: 85, atk: 16, def: 6, spd: 14, skill: '箭雨风暴', weapon: null, baseAtk: 16, talentPoints: 0, talents: defaultTalents['格林'] });
+            if (!memberNames.includes('零')) parsed.members.push({ name: '零', class: '虚无使者', emoji: '⚫', level: 5, exp: 0, hp: 130, maxHp: 130, atk: 20, def: 10, spd: 9, skill: '虚无吞噬', weapon: null, baseAtk: 20, talentPoints: 0, talents: defaultTalents['零'] });
+            if (!parsed.achievements.mythicWeapon) parsed.achievements.mythicWeapon = { name: '神话武器大师', desc: '获得任意1把神话武器', unlocked: false, icon: '👑' };
+            if (!parsed.achievements.talentMaster) parsed.achievements.talentMaster = { name: '天赋大师', desc: '任意角色天赋树满级', unlocked: false, icon: '🌳' };
+            if (!parsed.achievements.towerMaster) parsed.achievements.towerMaster = { name: '塔之征服者', desc: '通关无尽之塔100层', unlocked: false, icon: '🏰' };
+            if (!parsed.achievements.enchantMaster) parsed.achievements.enchantMaster = { name: '附魔大师', desc: '集齐所有8种附魔', unlocked: false, icon: '🔮' };
+            if (!parsed.achievements.bestiaryMaster) parsed.achievements.bestiaryMaster = { name: '图鉴大师', desc: '解锁全部怪物图鉴', unlocked: false, icon: '📖' };
+            if (!parsed.achievements.itemCollector) parsed.achievements.itemCollector = { name: '收集者', desc: '拥有5种不同物品', unlocked: false, icon: '🎒' };
+            if (!parsed.version || parsed.version.indexOf('STORY') === -1) parsed.version = 'V1.8.0 STORY & BALANCE';
+            this.data = parsed;
+            this.currentSlot = slot;
+            this.data.members.forEach(m => { if (m.baseAtk === undefined) { const wb = m.weapon ? m.weapon.atk : 0; m.baseAtk = Math.max(1, m.atk - wb); } });
+            if (this.data.currentEnemy) {
+                const templateIdx = this.data.currentEnemy.templateIndex || 0;
+                const dayBonus = this.data.currentEnemy.maxHp - (this.enemyTemplates[templateIdx]?.baseHp || 120);
+                this.createEnemyInstance(templateIdx, Math.max(0, dayBonus));
+            } else this.createEnemyInstance(0);
+            this.updateMemberAtk();
+            this.updateTalentEffects();
+            return true;
+        } catch(e) { console.error('存档读取失败:', e); return false; }
+    },
+    saveToSlot(slot) { localStorage.setItem(this.getSaveKey(slot), JSON.stringify(this.data)); },
+    deleteSave(slot) { localStorage.removeItem(this.getSaveKey(slot)); },
+    migrateOldSave() {
+        for (let i = 1; i <= 3; i++) {
+            const oldKey = `silverShallots_save_v170_slot${i}`;
+            const newKey = this.getSaveKey(i);
+            if (localStorage.getItem(oldKey) && !localStorage.getItem(newKey)) {
+                localStorage.setItem(newKey, localStorage.getItem(oldKey));
+            }
+        }
+        const oldSave = localStorage.getItem('silverShallots_save');
+        if (oldSave && !localStorage.getItem(this.getSaveKey(1))) {
+            localStorage.setItem(this.getSaveKey(1), oldSave);
+        }
+    },
+    showSaveSelect(mode) {
+        this.saveMode = mode;
+        document.getElementById('save-select-title').textContent = mode === 'new' ? '选择存档位 - 开始新游戏' : '选择存档位 - 继续游戏';
+        const slotsContainer = document.getElementById('save-slots');
+        slotsContainer.innerHTML = '';
+        const actionsContainer = document.getElementById('save-actions');
+        actionsContainer.innerHTML = '';
+        for (let i = 1; i <= 3; i++) {
+            const info = this.getSaveInfo(i);
+            const slot = document.createElement('div');
+            slot.className = 'save-slot ' + (info ? '' : 'empty');
+            slot.onclick = () => this.selectSlot(i);
+            const icon = info ? '💾' : '📂';
+            const name = `存档 ${i}`;
+            const detail = info ? `第${info.day}天 | ${info.gold}金币 | ${info.members}成员 | BOSS:${info.bossDefeated}/7${info.ultimateDefeated ? ' | ✅通关' : ''}` : '空存档位';
+            const status = info ? (info.ultimateDefeated ? '已通关' : '进行中') : '空';
+            const statusClass = info ? (info.ultimateDefeated ? 'status-clear' : 'status-play') : 'status-empty';
+            slot.innerHTML = `<div class="save-slot-icon">${icon}</div><div class="save-slot-info"><div class="save-slot-name">${name}</div><div class="save-slot-detail">${detail}</div></div><div class="save-slot-status ${statusClass}">${status}</div>`;
+            slotsContainer.appendChild(slot);
+        }
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('save-select-screen').style.display = 'flex';
+    },
+    hideSaveSelect() { document.getElementById('save-select-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; },
+    selectSlot(slot) {
+        const info = this.getSaveInfo(slot);
+        const actions = document.getElementById('save-actions');
+        actions.innerHTML = '';
+        if (this.saveMode === 'new') {
+            if (info) {
+                const overwriteBtn = document.createElement('button');
+                overwriteBtn.className = 'save-action-btn danger';
+                overwriteBtn.textContent = '⚠️ 覆盖此存档';
+                overwriteBtn.onclick = () => { if (confirm(`确定要覆盖存档${slot}吗？`)) { this.currentSlot = slot; this.resetData(); this.startGame(); } };
+                actions.appendChild(overwriteBtn);
+            } else {
+                const newBtn = document.createElement('button');
+                newBtn.className = 'save-action-btn success';
+                newBtn.textContent = '✅ 在此位置新建游戏';
+                newBtn.onclick = () => { this.currentSlot = slot; this.resetData(); this.startGame(); };
+                actions.appendChild(newBtn);
+            }
+        } else {
+            if (info) {
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'save-action-btn success';
+                loadBtn.textContent = '▶️ 读取此存档';
+                loadBtn.onclick = () => { if (this.loadSave(slot)) { this.startGame(); this.notify(`已读取存档 ${slot}`); } else alert('存档读取失败！'); };
+                actions.appendChild(loadBtn);
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'save-action-btn danger';
+                deleteBtn.textContent = '🗑️ 删除此存档';
+                deleteBtn.onclick = () => { if (confirm(`确定要删除存档${slot}吗？`)) { this.deleteSave(slot); this.showSaveSelect('load'); this.notify('存档已删除'); } };
+                actions.appendChild(deleteBtn);
+            } else {
+                const emptyText = document.createElement('div');
+                emptyText.style.color = '#718096';
+                emptyText.textContent = '此存档位为空';
+                actions.appendChild(emptyText);
+            }
+        }
+        document.querySelectorAll('.save-slot').forEach((el, idx) => { el.classList.toggle('active', idx + 1 === slot); });
+    },
+    resetData() {
+        this.data = {
+            day: 1, gold: 150, fame: 0, guildLevel: 1, guildExp: 0,
+            members: [
+                { name: '莉莉丝', class: '幻人', emoji: '👁️', level: 5, exp: 0, hp: 100, maxHp: 100, atk: 15, def: 8, spd: 12, skill: '存在质疑', weapon: null, baseAtk: 15, talentPoints: 0, talents: { phantom: { level: 0, name: '幻影之路', desc: '强化闪避与连击', effects: ['闪避率+10%', '连击概率+15%', '幻影分身'] }, shadow: { level: 0, name: '暗影之路', desc: '强化暴击与暗影', effects: ['暴击率+10%', '暗影伤害+20%', '暗影形态'] }, existence: { level: 0, name: '存在之路', desc: '强化生存与团队', effects: ['生命上限+15%', '全队攻击+5%', '存在之证'] } }, dodgeRate: 0, comboRate: 0, critRate: 0, shadowDamage: 0, lifeSteal: 0, revive: false },
+                { name: '夏特露', class: '研究者', emoji: '📚', level: 3, exp: 0, hp: 80, maxHp: 80, atk: 8, def: 10, spd: 8, skill: '知识解析', weapon: null, baseAtk: 8, talentPoints: 0, talents: { knowledge: { level: 0, name: '知识之路', desc: '强化法术与解析', effects: ['法术伤害+10%', '解析弱点', '全知'] }, wisdom: { level: 0, name: '智慧之路', desc: '强化辅助与治疗', effects: ['治疗量+15%', '全队防御+5%', '智慧光环'] }, secret: { level: 0, name: '秘术之路', desc: '强化禁术与预言', effects: ['禁术伤害+20%', '预言', '命运逆转'] } }, spellDamage: 0, ignoreDefense: 0, healBonus: 0, teamDefBonus: 0, expBonus: 0, fateRevive: false },
+                { name: '弗子', class: '前魔王', emoji: '👑', level: 4, exp: 0, hp: 120, maxHp: 120, atk: 18, def: 12, spd: 6, skill: '魔王威压', weapon: null, baseAtk: 18, talentPoints: 0, talents: { conquest: { level: 0, name: '征服之路', desc: '强化攻击与压制', effects: ['攻击力+10%', '压制', '魔王降临'] }, dominion: { level: 0, name: '统治之路', desc: '强化防御与统御', effects: ['防御力+15%', '统御', '不朽'] }, legacy: { level: 0, name: '遗产之路', desc: '强化记忆与传承', effects: ['经验+15%', '传承', '王者的记忆'] } }, atkBonus: 0, defBonus: 0, teamAtkBonus: 0, teamHpBonus: 0, regen: 0, expBonus: 0, allStatBonus: 0 },
+                { name: '卡莲', class: '圣骑士', emoji: '⚔️', level: 4, exp: 0, hp: 110, maxHp: 110, atk: 14, def: 15, spd: 7, skill: '圣光审判', weapon: null, baseAtk: 14, talentPoints: 0, talents: { light: { level: 0, name: '圣光之路', desc: '强化治疗与守护', effects: ['治疗量+20%', '守护', '圣光庇护'] }, justice: { level: 0, name: '审判之路', desc: '强化制裁与净化', effects: ['制裁伤害+15%', '净化', '神圣审判'] }, faith: { level: 0, name: '信仰之路', desc: '强化信念与复活', effects: ['生命上限+20%', '信念', '圣光复活'] } }, healBonus: 0, teamDefBonus: 0, regenHeal: 0, judgmentDmg: 0, bossDmgBonus: 0, revive: false },
+                { name: '格林', class: '游侠', emoji: '🏹', level: 3, exp: 0, hp: 85, maxHp: 85, atk: 16, def: 6, spd: 14, skill: '箭雨风暴', weapon: null, baseAtk: 16, talentPoints: 0, talents: { marksman: { level: 0, name: '射手之路', desc: '强化远程与暴击', effects: ['暴击率+15%', '远程伤害+15%', '百步穿杨'] }, hunter: { level: 0, name: '猎手之路', desc: '强化追踪与生存', effects: ['对精英/BOSS伤害+15%', '追踪', '生存本能'] }, wind: { level: 0, name: '疾风之路', desc: '强化速度与连击', effects: ['速度+20%', '连击概率+20%', '疾风骤雨'] } }, critRate: 0, rangedDmg: 0, ignoreDodge: 0, eliteDmg: 0, spdBonus: 0, extraAttack: false },
+                { name: '零', class: '虚无使者', emoji: '⚫', level: 5, exp: 0, hp: 130, maxHp: 130, atk: 20, def: 10, spd: 9, skill: '虚无吞噬', weapon: null, baseAtk: 20, talentPoints: 0, talents: { void: { level: 0, name: '虚无之路', desc: '强化吞噬与转化', effects: ['吞噬效果+30%', '转化', '虚无领域'] }, abyss: { level: 0, name: '深渊之路', desc: '强化暗影与毁灭', effects: ['暗影伤害+25%', '毁灭', '深渊凝视'] }, existence: { level: 0, name: '存在之路', desc: '强化连接与平衡', effects: ['全队攻击+8%', '平衡', '存在之桥'] } }, voidEffect: 0, lifeSteal: 0, teamLifeSteal: 0, shadowDmg: 0, critDmg: 0, weakenTarget: 0, teamAtk: 0, defBonus: 0, allStatBonus: 0 }
+            ],
+            currentEnemy: null, potions: 3, version: 'V1.8.0 STORY & BALANCE',
+            bossDefeated: [], ultimateDefeated: false, ultimateDefeatedList: [],
+            weapons: [], selectedMember: 0, battlesToday: 0, maxBattlesPerDay: 3,
+            ultimateUnlockedNotified: false,
+            stats: { totalBattles: 0, totalWins: 0, totalGoldEarned: 150, totalFameEarned: 0, totalRests: 0, totalTrainings: 0, weaponsForged: 0 },
+            achievements: {
+                firstBlood: { name: '初战告捷', desc: '赢得第一场战斗', unlocked: false, icon: '🩸' },
+                bossSlayer: { name: 'BOSS杀手', desc: '击败第一个BOSS', unlocked: false, icon: '👹' },
+                dragonSlayer: { name: '屠龙者', desc: '击败虚无之王', unlocked: false, icon: '🐉' },
+                richGuild: { name: '富裕公会', desc: '拥有1000金币', unlocked: false, icon: '💰' },
+                famousGuild: { name: '声名远扬', desc: '达到100声望', unlocked: false, icon: '⭐' },
+                legendaryWeapon: { name: '传奇武装', desc: '获得第一把传奇武器', unlocked: false, icon: '👑' },
+                mythicWeapon: { name: '神话武器大师', desc: '获得任意1把神话武器', unlocked: false, icon: '👑' },
+                maxLevel: { name: '巅峰公会', desc: '公会达到10级', unlocked: false, icon: '🏔️' },
+                survivor: { name: '生存专家', desc: '存活超过20天', unlocked: false, icon: '📅' },
+                talentMaster: { name: '天赋大师', desc: '任意角色天赋树满级', unlocked: false, icon: '🌳' },
+                towerMaster: { name: '塔之征服者', desc: '通关无尽之塔100层', unlocked: false, icon: '🏰' },
+                enchantMaster: { name: '附魔大师', desc: '集齐所有8种附魔', unlocked: false, icon: '🔮' },
+                bestiaryMaster: { name: '图鉴大师', desc: '解锁全部怪物图鉴', unlocked: false, icon: '📖' },
+                itemCollector: { name: '收集者', desc: '拥有5种不同物品', unlocked: false, icon: '🎒' }
+            },
+            story: { eventsTriggered: [], branchChoices: {}, personalQuests: {
+                '莉莉丝': { active: false, progress: 0, completed: false, unlockDay: 0, name: '存在的意义', desc: '莉莉丝开始质疑自己的存在...' },
+                '夏特露': { active: false, progress: 0, completed: false, unlockDay: 0, name: '知识的代价', desc: '夏特露发现了一本禁忌的书...' },
+                '弗子': { active: false, progress: 0, completed: false, unlockDay: 0, name: '王者的记忆', desc: '弗子回忆起了魔王的过往...' },
+                '卡莲': { active: false, progress: 0, completed: false, unlockDay: 0, name: '圣光的阴影', desc: '卡莲的信仰遭遇挑战...' },
+                '格林': { active: false, progress: 0, completed: false, unlockDay: 0, name: '游侠的誓言', desc: '格林追寻着失踪的导师...' },
+                '零': { active: false, progress: 0, completed: false, unlockDay: 0, name: '虚无的呼唤', desc: '零听到了来自深渊的低语...' }
+            } },
+            tower: { floor: 1, highScore: 0, dailyReset: 0, coins: 0, maxFloor: 100 },
+            enchant: { scrolls: {} },
+            items: {},
+            bestiary: {},
+            reputationShop: { purchased: {} },
+            buffs: {}
+        };
+    },
+
+    // ----- 游戏流程 -----
+    startGame() {
+        document.getElementById('save-select-screen').style.display = 'none';
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        this.init();
+        this.notify('欢迎来到银葱之森，公会会长。');
+        this.log('游戏开始。当前位于迷雾森林边缘。', 'system');
+        this.log('V1.8.0 STORY & BALANCE：剧情分支、数值优化！', 'system');
+        this.log('原创作者：无人机', 'system');
+        this.saveToSlot(this.currentSlot);
+    },
+    returnToMenu() {
+        if (confirm('确定要返回主菜单吗？当前进度已自动保存。')) {
+            this.saveToSlot(this.currentSlot);
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+            this.currentSlot = null;
+        }
+    },
+    manualSave() { if (this.currentSlot) { this.saveToSlot(this.currentSlot); this.notify(`💾 已保存到存档 ${this.currentSlot}！`); } },
+    deleteCurrentSave() {
+        if (confirm('确定要删除当前存档吗？此操作不可恢复！')) {
+            if (this.currentSlot) { this.deleteSave(this.currentSlot); this.notify('当前存档已删除'); this.returnToMenu(); }
+        }
+    },
+    showAbout() {
+        alert(`《不/存在的逐梦者：银葱之森》网页版
+V1.8.0 STORY & BALANCE
+★ 剧情与平衡 ★
+原创作者：无人机
+V1.8.0 新增内容：
+• 📖 丰富剧情分支（新增流浪商人、神秘遗迹事件）
+• ⚖️ 优化战斗数值（敌人强度与技能倍率调整）
+• 🔀 剧情分支统计（记录你的关键抉择）
+保留内容：
+• 🎒 物品背包 · 📖 怪物图鉴 · 🏪 声望商店
+• 🏰 无尽之塔（100层挑战）
+• 🔮 武器附魔（8种效果）
+• 🌳 天赋树（6角色×3路线）
+• 📜 角色个人支线
+二创作品请务必注明无人机为原创作者。
+感谢所有玩家的支持与陪伴！`);
+    },
+    notify(msg) { const div = document.createElement('div'); div.className = 'notification'; div.textContent = msg; document.body.appendChild(div); setTimeout(() => div.remove(), 2000); },
+
+    // ----- UI 切换与渲染 -----
+    switchScene(sceneName, evt) {
+        document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('scene-' + sceneName).classList.add('active');
+        const tabBtn = document.querySelector(`.tab-btn[data-scene="${sceneName}"]`);
+        if (tabBtn) tabBtn.classList.add('active');
+        if (sceneName === 'members') { this.renderMembers(); document.getElementById('selection-hint').classList.remove('hidden'); }
+        else document.getElementById('selection-hint').classList.add('hidden');
+        if (sceneName === 'weapons') this.renderWeapons();
+        if (sceneName === 'stats') this.updateStatsPage();
+        if (sceneName === 'schedule') { document.getElementById('schedule-day').textContent = this.data.day; document.getElementById('today-battles').textContent = this.data.battlesToday; this.updateMemberStatusSummary(); }
+        if (sceneName === 'battle') { document.getElementById('battle-potion').textContent = this.data.potions; this.updateBattleUI(); this.updateBattleInfo(); }
+        if (sceneName === 'story') { this.renderStoryLog(); this.updateBranchStats(); }
+        if (sceneName === 'guild') { this.updateFameDisplay(); }
+    },
+    updateUI() {
+        document.getElementById('day').textContent = this.data.day;
+        document.getElementById('gold').textContent = this.data.gold;
+        document.getElementById('fame').textContent = this.data.fame;
+        document.getElementById('guild-level').textContent = this.data.guildLevel;
+        document.getElementById('member-count').textContent = this.data.members.length;
+        document.getElementById('potion-count').textContent = this.data.potions;
+        document.getElementById('weapon-count').textContent = this.data.weapons.length;
+        document.getElementById('boss-count').textContent = this.data.bossDefeated.length;
+        document.getElementById('battles-left').textContent = this.data.maxBattlesPerDay - this.data.battlesToday;
+        let totalTalentPoints = 0;
+        this.data.members.forEach(m => totalTalentPoints += m.talentPoints || 0);
+        document.getElementById('talent-points-display').textContent = totalTalentPoints;
+        const expNeeded = this.data.guildLevel * 100;
+        const expPercent = (this.data.guildExp / expNeeded) * 100;
+        document.getElementById('guild-exp').style.width = expPercent + '%';
+        document.getElementById('guild-exp-text').textContent = `${this.data.guildExp}/${expNeeded}`;
+        document.getElementById('tower-floor-display').textContent = this.data.tower.floor || 1;
+        document.getElementById('tower-coins-display').textContent = this.data.tower.coins || 0;
+        document.getElementById('tower-coins-top').textContent = this.data.tower.coins || 0;
+        const itemCount = Object.values(this.data.items).reduce((sum, v) => sum + v, 0);
+        document.getElementById('item-count-display').textContent = itemCount;
+        document.getElementById('item-count-top').textContent = itemCount;
+        this.updateFameDisplay();
+    },
+    updateMemberStatusSummary() {
+        const injured = this.data.members.filter(m => m.hp < m.maxHp * 0.5).length;
+        const dead = this.data.members.filter(m => m.hp <= 0).length;
+        let status = '全员健康';
+        if (dead > 0) status = `${dead}人倒下，需要休息`;
+        else if (injured > 0) status = `${injured}人轻伤`;
+        const el = document.getElementById('member-status-summary');
+        el.textContent = status;
+        el.style.color = dead > 0 ? '#fc8181' : (injured > 0 ? '#f6e05e' : '#68d391');
+    },
+    updateBattleInfo() {
+        const aliveMembers = this.data.members.filter(m => m.hp > 0);
+        const player = aliveMembers.length > 0 ? aliveMembers[0] : this.data.members[0];
+        document.getElementById('player-hp-display').textContent = `${player.hp}/${player.maxHp}`;
+        document.getElementById('player-lv-display').textContent = player.level;
+        document.getElementById('battle-info').innerHTML = `当前出战: <strong>${player.name}</strong> | HP: <span id="player-hp-display">${player.hp}/${player.maxHp}</span> | 等级: <span id="player-lv-display">${player.level}</span>`;
+    },
+    checkUltimateUnlock() {
+        const warning = document.getElementById('ultimate-warning');
+        if (this.data.bossDefeated.length >= 5 && !this.data.ultimateDefeated) {
+            warning.classList.remove('hidden');
+            if (!this.data.ultimateUnlockedNotified) { this.log('深渊之门已开启！终极BOSS出现了！', 'ultimate'); this.data.ultimateUnlockedNotified = true; }
+        }
+    },
+    updateSkillBtn() {
+        const leader = this.data.members[0];
+        const btn = document.getElementById('skill-btn');
+        btn.innerHTML = leader.level >= 3 ? `✨ ${leader.skill}` : '✨ 技能 (Lv.3解锁)';
+        btn.disabled = leader.level < 3;
+    },
+    updateUltimateBtn() {
+        const btn = document.getElementById('ultimate-btn');
+        const allLevel5 = this.data.members.every(m => m.level >= 5);
+        if (allLevel5) { btn.innerHTML = '🔥 六人合体技 - 逐梦者的审判'; btn.disabled = false; }
+        else { btn.innerHTML = `🔥 合体技 (全员Lv.5解锁，最低Lv.${Math.min(...this.data.members.map(m=>m.level))})`; btn.disabled = true; }
+    },
+    renderMembers() {
+        const container = document.getElementById('members-list');
+        container.innerHTML = '';
+        this.data.members.forEach((m, i) => {
+            const hpPercent = (m.hp / m.maxHp) * 100;
+            const isSelected = i === this.data.selectedMember;
+            const isInjured = m.hp < m.maxHp * 0.5;
+            const div = document.createElement('div');
+            div.className = 'char-card ' + (isSelected ? 'selected' : '') + (isInjured ? ' injured' : '');
+            div.onclick = () => { this.data.selectedMember = i; this.renderMembers(); this.showMemberDetail(i); };
+            let weaponHtml = '<div class="weapon-slot empty">⚔️ 无武器</div>';
+            if (m.weapon) weaponHtml = `<div class="weapon-slot ${m.weapon.quality}">${m.weapon.emoji} ${m.weapon.name} (+${m.weapon.atk})</div>`;
+            const quest = this.data.story.personalQuests[m.name];
+            let questStatus = '';
+            if (quest) { if (quest.completed) questStatus = ' ✅ 支线完成'; else if (quest.progress > 0) questStatus = ` 📖 支线${quest.progress}/3`; }
+            let talentLevel = 0;
+            Object.values(m.talents).forEach(t => talentLevel += t.level);
+            const talentDisplay = talentLevel > 0 ? ` 🌳 Lv.${talentLevel}` : '';
+            const atkDisplay = m.weapon ? `<span class="stat-num">${m.atk}</span> <span class="stat-bonus">(${m.baseAtk}+${m.weapon.atk})</span>` : `<span class="stat-num">${m.atk}</span>`;
+            let hpClass = 'hp-high';
+            if (hpPercent < 30) hpClass = 'hp-low';
+            else if (hpPercent < 60) hpClass = 'hp-medium';
+            div.innerHTML = `
+                <div class="char-avatar ${isInjured ? 'injured' : ''}">${m.emoji}</div>
+                <div class="char-info">
+                    <div class="char-name">${m.name} Lv.${m.level} ${isSelected ? '👈' : ''}${questStatus}${talentDisplay}</div>
+                    <div class="char-class">${m.class} | ${m.skill}</div>
+                    ${weaponHtml}
+                    <div style="margin: 8px 0;"><div style="font-size: 11px; color: #718096;">HP</div>
+                    <div class="progress-bar"><div class="progress-fill ${hpClass}" style="width: ${hpPercent}%;"></div></div>
+                    <div style="font-size: 11px; color: #a0aec0; text-align: right;">${m.hp}/${m.maxHp}</div></div>
+                    <div class="stats-grid"><div class="stat-item">攻击: ${atkDisplay}</div><div class="stat-item">防御: <span class="stat-num">${m.def}</span></div><div class="stat-item">速度: <span class="stat-num">${m.spd}</span></div></div>
+                    <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="character-story-btn" onclick="event.stopPropagation(); game.triggerPersonalQuest('${m.name}')" ${(quest && quest.completed) ? 'disabled' : ''}>
+                            ${(quest && quest.completed) ? '✅ 已完结' : (quest && quest.progress > 0 ? '📖 继续支线' : '📖 开启个人支线')}
+                        </button>
+                        <button class="character-story-btn" style="border-color:#b794f4;color:#b794f4;" onclick="event.stopPropagation(); game.showMemberDetail(${i})">🌳 天赋</button>
+                    </div>
+                </div>`;
+            container.appendChild(div);
+        });
+    },
+    renderWeapons() {
+        const container = document.getElementById('weapon-list');
+        document.getElementById('weapon-backpack-count').textContent = this.data.weapons.length;
+        container.innerHTML = '';
+        if (this.data.weapons.length === 0) { container.innerHTML = '<div style="color: #666; text-align: center; padding: 20px;">暂无武器，去公会大厅锻造吧！</div>'; return; }
+        this.data.weapons.forEach((w, i) => {
+            const div = document.createElement('div');
+            div.className = `weapon-item ${w.quality}`;
+            const qualityText = w.quality === 'common' ? '普通' : (w.quality === 'rare' ? '稀有' : (w.quality === 'legendary' ? '传奇' : '神话'));
+            const qualityClass = `quality-${w.quality}`;
+            const enchantId = w.enchant;
+            const enchantText = enchantId ? ` ✨${ENCHANT_TYPES.find(e => e.id === enchantId)?.name || ''}` : '';
+            div.innerHTML = `
+                <div class="weapon-icon">${w.emoji}</div>
+                <div class="weapon-info">
+                    <div class="weapon-name">${w.name}<span class="weapon-quality ${qualityClass}">${qualityText}</span>${enchantText ? `<span style="color:#ff00ff;font-size:11px;">${enchantText}</span>` : ''}</div>
+                    <div class="weapon-stat">攻击力 +${w.atk}${enchantText ? ` | 附魔: ${ENCHANT_TYPES.find(e => e.id === enchantId)?.name || ''}` : ''}</div>
+                </div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button class="equip-btn" onclick="event.stopPropagation(); game.equipWeapon(${i})">装备</button>
+                    ${enchantText ? `<button class="equip-btn" style="border-color:#ff00ff;color:#ff00ff;" onclick="event.stopPropagation(); game.removeEnchant(${i})">移除附魔</button>` : `<button class="equip-btn" style="border-color:#b794f4;color:#b794f4;" onclick="event.stopPropagation(); game.showEnchantModal(${i})">附魔</button>`}
+                    <button class="delete-btn" onclick="event.stopPropagation(); game.deleteWeapon(${i})">删除</button>
+                </div>`;
+            container.appendChild(div);
+        });
+    },
+    equipWeapon(weaponIndex) {
+        const weapon = this.data.weapons[weaponIndex];
+        const member = this.data.members[this.data.selectedMember];
+        if (member.weapon) { this.data.weapons.push(member.weapon); this.log(`${member.name} 卸下了 ${member.weapon.name}`, 'system'); }
+        member.weapon = weapon;
+        this.data.weapons.splice(weaponIndex, 1);
+        this.updateMemberAtk();
+        this.notify(`${member.name} 装备了 ${weapon.name}！`);
+        this.log(`${member.name} 装备了 [${weapon.quality}] ${weapon.name}，攻击力+${weapon.atk}！`, 'weapon');
+        if (weapon.quality === 'legendary') this.unlockAchievement('legendaryWeapon');
+        if (weapon.quality === 'mythic') this.unlockAchievement('mythicWeapon');
+        this.renderMembers();
+        this.renderWeapons();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    deleteWeapon(weaponIndex) {
+        const weapon = this.data.weapons[weaponIndex];
+        const qualityName = weapon.quality === 'mythic' ? '神话' : (weapon.quality === 'legendary' ? '传奇' : (weapon.quality === 'rare' ? '稀有' : '普通'));
+        if (!confirm(`确定要删除 [${qualityName}] ${weapon.name} (+${weapon.atk}) 吗？`)) return;
+        this.data.weapons.splice(weaponIndex, 1);
+        this.notify('武器已删除');
+        this.renderWeapons();
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    forgeWeapon(quality) {
+        const costs = { common: 400, rare: 900, legendary: 3000, mythic: 8000 };
+        const cost = costs[quality];
+        const templates = this.weaponTemplates[quality];
+        const qualityName = quality === 'common' ? '普通' : (quality === 'rare' ? '稀有' : (quality === 'legendary' ? '传奇' : '神话'));
+        if (this.data.gold < cost) { this.notify(`金币不足！需要 ${cost} 金币`); return; }
+        this.data.gold -= cost;
+        this.data.stats.weaponsForged++;
+        const template = templates[Math.floor(Math.random() * templates.length)];
+        const atkBonus = Math.floor(Math.random() * (template.maxAtk - template.minAtk + 1)) + template.minAtk;
+        const weapon = { name: template.name, emoji: template.emoji, atk: atkBonus, quality: quality };
+        this.data.weapons.push(weapon);
+        const qualityColor = quality === 'mythic' ? '🔮' : (quality === 'legendary' ? '👑' : (quality === 'rare' ? '💎' : '🔨'));
+        this.notify(`${qualityColor} 锻造成功！获得${qualityName}武器：${weapon.name} (+${atkBonus})`);
+        this.log(`锻造成功！获得 [${qualityName}] ${weapon.name}，攻击力+${atkBonus}`, 'weapon');
+        if (quality === 'mythic') this.unlockAchievement('mythicWeapon');
+        if (quality === 'legendary') this.unlockAchievement('legendaryWeapon');
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+    },
+    openForgeModal() { document.getElementById('forge-modal').classList.add('active'); },
+    closeForgeModal() { document.getElementById('forge-modal').classList.remove('active'); },
+
+    // ----- 公会任务 -----
+    doTask(type) {
+        switch(type) {
+            case 'training': {
+                const expGain = 25;
+                this.data.members.forEach(m => { if (m.hp > 0) { m.exp += expGain; if (m.exp >= m.level * 50) this.levelUp(m); } });
+                this.data.guildExp += 15;
+                this.data.stats.totalTrainings++;
+                this.notify(`训练完成！所有成员获得 ${expGain} 经验。`);
+                this.log(`公会进行了集体训练。`, 'system');
+                break;
+            }
+            case 'rest': {
+                let healedCount = 0;
+                this.data.members.forEach(m => { if (m.hp > 0 && m.hp < m.maxHp) { const healAmount = Math.floor(m.maxHp * 0.3); m.hp = Math.min(m.hp + healAmount, m.maxHp); healedCount++; } });
+                this.data.stats.totalRests++;
+                if (healedCount > 0) { this.notify(`全员休息完成！${healedCount}名成员恢复了30%生命值。`); this.log(`公会进行了全员休息。`, 'heal'); }
+                else this.notify('全员健康，无需休息。');
+                this.renderMembers();
+                break;
+            }
+            case 'gather': {
+                const gold = Math.floor(Math.random() * 40) + 20;
+                this.data.gold += gold;
+                this.data.stats.totalGoldEarned += gold;
+                this.notify(`采集完成！获得 ${gold} 金币。`);
+                this.log(`采集获得${gold}金币。`, 'loot');
+                this.checkAchievements();
+                break;
+            }
+            case 'explore': {
+                if (this.data.battlesToday >= this.data.maxBattlesPerDay) { this.notify('今天已经战斗太多次了！'); this.log('成员们疲惫不堪。', 'system'); return; }
+                const roll = Math.random();
+                if (roll > 0.6) { this.notify('遭遇敌人！'); this.switchScene('battle'); this.generateEnemy('normal'); }
+                else if (roll > 0.3) { const found = Math.floor(Math.random() * 30) + 10; this.data.gold += found; this.data.stats.totalGoldEarned += found; this.notify(`发现了宝藏！获得 ${found} 金币。`); this.log(`发现了隐藏的宝箱。`, 'loot'); }
+                else { this.notify('探索一无所获...'); this.log('森林中一片寂静。', 'system'); }
+                break;
+            }
+            case 'forge': this.openForgeModal(); break;
+            case 'deep_explore': {
+                if (this.data.battlesToday >= this.data.maxBattlesPerDay) { this.notify('今天已经战斗太多次了！'); return; }
+                if (this.data.day < 6) { this.notify('禁区太危险了！建议6天后再来。'); return; }
+                if (this.data.guildLevel < 5) { this.notify('公会等级不足！需要达到5级。'); return; }
+                this.notify('进入禁区...遭遇强力BOSS！');
+                this.switchScene('battle');
+                this.generateEnemy('boss');
+                break;
+            }
+            case 'abyss': {
+                if (this.data.battlesToday >= this.data.maxBattlesPerDay) { this.notify('今天已经战斗太多次了！'); return; }
+                if (this.data.bossDefeated.length < 5) { this.notify('需要先击败5个BOSS才能挑战深渊！'); return; }
+                if (this.data.ultimateDefeated) { this.notify('你已经击败了所有终极BOSS！'); return; }
+                if (!confirm('警告：终极BOSS极其强大！确定要挑战吗？')) return;
+                this.notify('进入深渊...面对终极BOSS！');
+                this.switchScene('battle');
+                this.generateEnemy('ultimate');
+                break;
+            }
+        }
+        this.checkGuildLevel();
+        this.updateUI();
+        this.updateSkillBtn();
+        this.updateUltimateBtn();
+        this.saveToSlot(this.currentSlot);
+        this.checkPendingStoryEvents();
+    },
+
+    // ----- 剧情系统（含分支统计） -----
+    checkPendingStoryEvents() {
+        if (this.storyCooldown > 0) { this.storyCooldown--; return; }
+        if (Math.random() > 0.2) return;
+        const availableEvents = this.storyEvents.filter(e => !this.data.story.eventsTriggered.includes(e.id) && this.data.day >= e.triggerDay);
+        if (availableEvents.length === 0) return;
+        const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+        this.showStoryEvent(event);
+        this.storyCooldown = 2;
+    },
+    showStoryEvent(event) {
+        const modal = document.getElementById('story-modal');
+        document.getElementById('story-modal-title').textContent = `📜 ${event.title}`;
+        document.getElementById('story-modal-text').textContent = event.text;
+        const container = document.getElementById('story-options-container');
+        container.innerHTML = '';
+        event.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'story-option';
+            const tagClass = opt.tag === 'reward' ? 'tag-reward' : (opt.tag === 'risky' ? 'tag-risky' : 'tag-relationship');
+            btn.innerHTML = `<span class="option-tag ${tagClass}">${opt.tagText}</span> ${opt.text}`;
+            btn.onclick = () => {
+                opt.effect(this);
+                this.data.story.eventsTriggered.push(event.id);
+                this.log(`📜 ${event.title} - ${opt.result}`, 'story');
+                this.notify(`📜 ${event.title} 完成！`);
+                modal.classList.remove('active');
+                this.renderStoryLog();
+                this.updateUI();
+                this.updateBranchStats();
+                this.saveToSlot(this.currentSlot);
+            };
+            container.appendChild(btn);
+        });
+        modal.classList.add('active');
+    },
+    triggerPersonalQuest(characterName) {
+        const quest = this.data.story.personalQuests[characterName];
+        if (!quest) { this.notify('该角色没有个人支线。'); return; }
+        if (quest.completed) { this.notify(`${characterName} 的个人支线已经完成！`); return; }
+        if (quest.unlockDay > this.data.day && quest.progress > 0) { this.notify(`需要等到第 ${quest.unlockDay} 天才能继续推进。`); return; }
+        const questEvents = this.personalQuestEvents[characterName];
+        if (!questEvents) { this.notify('该角色的支线尚未编写。'); return; }
+        const currentStage = quest.progress;
+        if (currentStage >= questEvents.length) { this.notify(`${characterName} 的支线已完成所有阶段！`); return; }
+        this.showPersonalQuestEvent(characterName, questEvents[currentStage]);
+    },
+    showPersonalQuestEvent(characterName, stageEvent) {
+        const modal = document.getElementById('story-modal');
+        document.getElementById('story-modal-title').textContent = `👤 ${characterName} - 个人支线`;
+        document.getElementById('story-modal-text').textContent = stageEvent.text;
+        const container = document.getElementById('story-options-container');
+        container.innerHTML = '';
+        stageEvent.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'story-option';
+            btn.innerHTML = opt.text;
+            btn.onclick = () => {
+                opt.effect(this);
+                this.log(`👤 ${characterName} 支线推进 - ${opt.result}`, 'story');
+                this.notify(`📖 ${characterName} 的支线推进了！`);
+                modal.classList.remove('active');
+                this.renderStoryLog();
+                this.renderMembers();
+                this.updateUI();
+                this.saveToSlot(this.currentSlot);
+            };
+            container.appendChild(btn);
+        });
+        modal.classList.add('active');
+    },
+    renderStoryLog() {
+        const container = document.getElementById('personal-quests-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const quests = this.data.story.personalQuests;
+        Object.entries(quests).forEach(([name, quest]) => {
+            const div = document.createElement('div');
+            div.className = 'personal-quest' + (quest.completed ? ' quest-complete' : '');
+            const progressText = quest.completed ? '✅ 已完成' : `进度 ${quest.progress}/3`;
+            const progressPercent = quest.completed ? 100 : (quest.progress / 3 * 100);
+            let lockText = '';
+            if (!quest.completed && quest.progress > 0 && quest.unlockDay > this.data.day) lockText = `（第${quest.unlockDay}天解锁下一阶段）`;
+            div.innerHTML = `<div class="quest-name">${quest.completed ? '⭐' : '📖'} ${name} - ${quest.name} ${quest.completed ? '✨' : ''}</div>
+                <div class="quest-desc">${quest.desc} ${lockText}</div>
+                <div class="quest-progress"><div class="quest-fill" style="width: ${progressPercent}%"></div></div>
+                <div style="font-size: 11px; color: #718096; margin-top: 4px;">${progressText}</div>`;
+            container.appendChild(div);
+        });
+        const eventsContainer = document.getElementById('story-events-log');
+        if (!eventsContainer) return;
+        eventsContainer.innerHTML = '';
+        if (this.data.story.eventsTriggered.length === 0) eventsContainer.innerHTML = '<div style="color:#718096;font-size:13px;">尚未触发任何剧情事件。</div>';
+        else this.data.story.eventsTriggered.forEach(id => {
+            const event = this.storyEvents.find(e => e.id === id);
+            if (event) { const div = document.createElement('div'); div.style.cssText = 'padding:6px 0;border-bottom:1px solid #2d3748;color:#a0aec0;font-size:13px;'; div.textContent = `📜 ${event.title} (第${event.triggerDay}天触发)`; eventsContainer.appendChild(div); }
+        });
+        this.updateBranchStats();
+    },
+    updateBranchStats() {
+        const container = document.getElementById('branch-stats');
+        if (!container) return;
+        const choices = this.data.story.branchChoices || {};
+        const total = Object.keys(choices).length;
+        container.innerHTML = `已做出 <strong style="color:#f6e05e;">${total}</strong> 个关键抉择，影响着世界的走向。`;
+    },
+
+    // ----- 战斗系统（完整附魔） -----
+    generateEnemy(type) {
+        let templateIdx;
+        let dayBonus = Math.floor(this.data.day * 2);
+        if (type === 'boss') {
+            const bossPool = [2, 3, 5, 6, 7];
+            templateIdx = bossPool[Math.floor(Math.random() * bossPool.length)];
+            dayBonus = Math.floor(this.data.day * 4);
+            this.log('警告：检测到极高魔力反应！这是BOSS级敌人！', 'boss');
+            document.getElementById('battle-title').textContent = '禁区深处 - BOSS战';
+            document.getElementById('battle-title').style.color = '#ff6b9d';
+        } else if (type === 'ultimate') {
+            const ultimatePool = [4, 8];
+            templateIdx = ultimatePool[Math.floor(Math.random() * ultimatePool.length)];
+            dayBonus = Math.floor(this.data.day * 6);
+            const enemyName = this.enemyTemplates[templateIdx].name;
+            this.log(`【终极警告】${enemyName}降临！`, 'ultimate');
+            document.getElementById('battle-title').textContent = '深渊核心 - 终极决战';
+            document.getElementById('battle-title').style.color = '#ff00ff';
+        } else {
+            const pool = this.data.day < 4 ? [0] : [0, 1];
+            templateIdx = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('battle-title').textContent = '迷雾森林深处';
+            document.getElementById('battle-title').style.color = '#ff6b9d';
+        }
+        this.createEnemyInstance(templateIdx, dayBonus);
+        const enemy = this.data.currentEnemy;
+        document.getElementById('enemy-emoji').textContent = enemy.emoji;
+        document.getElementById('enemy-name').textContent = enemy.name;
+        const tagEl = document.getElementById('enemy-tag');
+        tagEl.textContent = enemy.tag;
+        tagEl.className = 'enemy-tag ' + enemy.tagClass;
+        this.updateBattleUI();
+        this.log(`遭遇了 ${enemy.name}！${type === 'ultimate' ? '【终极BOSS战】' : (type === 'boss' ? '【BOSS战】' : '')}`, type === 'ultimate' ? 'ultimate' : (type === 'boss' ? 'boss' : 'system'));
+    },
+    createEnemyInstance(templateIndex, dayBonus = 0) {
+        const template = this.enemyTemplates[templateIndex] || this.enemyTemplates[0];
+        this.data.currentEnemy = {
+            templateIndex: templateIndex,
+            name: template.name,
+            emoji: template.emoji,
+            maxHp: template.baseHp + dayBonus,
+            hp: template.baseHp + dayBonus,
+            atk: template.atk,
+            exp: template.exp,
+            gold: template.gold,
+            tag: template.tag,
+            tagClass: template.tagClass,
+            isTower: false,
+            floor: 0,
+            originalName: template.name
+        };
+    },
+    levelUp(member) {
+        member.level++;
+        member.exp = 0;
+        member.maxHp += 25;
+        member.hp = member.maxHp;
+        member.baseAtk += 6;
+        member.atk = member.baseAtk + (member.weapon ? member.weapon.atk : 0);
+        member.def += 5;
+        member.spd += 4;
+        if (member.level % 2 === 0) { member.talentPoints = (member.talentPoints || 0) + 1; this.notify(`🌳 ${member.name} 获得1点天赋点！`); }
+        this.notify(`${member.name} 升到了 Lv.${member.level}！`);
+        this.log(`${member.name} 升级了！`, 'system');
+        this.updateUltimateBtn();
+    },
+    checkGuildLevel() {
+        const needed = this.data.guildLevel * 100;
+        if (this.data.guildExp >= needed) { this.data.guildLevel++; this.data.guildExp -= needed; this.notify(`公会升级到 Lv.${this.data.guildLevel}！`); this.log('公会等级提升了！', 'system'); if (this.data.guildLevel >= 10) this.unlockAchievement('maxLevel'); }
+    },
+    endDay() {
+        this.data.day++;
+        this.data.battlesToday = 0;
+        this.data.members.forEach(m => { m.hp = Math.min(m.hp + 60, m.maxHp); });
+        this.data.potions = Math.min(this.data.potions + 2, 10);
+        this.notify(`第 ${this.data.day} 天开始了。成员们大幅恢复了体力，获得2瓶药水。`);
+        this.log(`新的一天开始了...`, 'system');
+        if (this.data.day >= 20) this.unlockAchievement('survivor');
+        this.data.buffs = {};
+        document.getElementById('schedule-day').textContent = this.data.day;
+        this.updateUI();
+        this.saveToSlot(this.currentSlot);
+        this.checkPendingStoryEvents();
+    },
+    battle(action) {
+        const aliveMembers = this.data.members.filter(m => m.hp > 0);
+        const player = aliveMembers.length > 0 ? aliveMembers[0] : this.data.members[0];
+        const enemy = this.data.currentEnemy;
+        if (!enemy || enemy.hp <= 0) { this.log('战斗已结束！', 'system'); return; }
+        if (player.hp <= 0) { this.log(`${player.name}无法战斗！需要休息恢复。`, 'damage'); return; }
+        let atkBuff = 1, defBuff = 1;
+        if (this.data.buffs.atk && this.data.buffs.atk.remaining > 0) { atkBuff = 1 + this.data.buffs.atk.value; }
+        if (this.data.buffs.def && this.data.buffs.def.remaining > 0) { defBuff = 1 + this.data.buffs.def.value; }
+
+        switch(action) {
+            case 'attack': {
+                let dmg = Math.max(1, Math.floor(player.atk * atkBuff) - Math.floor(enemy.atk * 0.1));
+                if (player.weapon && player.weapon.enchant === 'rage' && player.hp < player.maxHp * 0.3) {
+                    dmg = Math.floor(dmg * 1.3);
+                    this.log(`💢 狂暴之力！伤害提升30%！`, 'damage');
+                }
+                let effectiveCritRate = player.critRate || 0;
+                if (player.weapon && player.weapon.enchant === 'accuracy') effectiveCritRate += 0.1;
+                if (effectiveCritRate > 0 && Math.random() < effectiveCritRate) { dmg = Math.floor(dmg * 1.5); this.log(`💥 暴击！`, 'damage'); }
+                if (player.shadowDamage) dmg = Math.floor(dmg * (1 + player.shadowDamage));
+                if (player.weapon && player.weapon.enchant === 'burn') {
+                    const burnDmg = Math.max(1, Math.floor(enemy.maxHp * 0.05));
+                    dmg += burnDmg;
+                    this.log(`🔥 灼烧之焰附加 ${burnDmg} 点伤害！`, 'damage');
+                }
+                enemy.hp = Math.max(0, enemy.hp - dmg);
+                this.log(`${player.name}攻击了${enemy.name}，造成 ${dmg} 点伤害！`, 'damage');
+                if (player.comboRate && Math.random() < player.comboRate) { const comboDmg = Math.floor(dmg * 0.6); enemy.hp = Math.max(0, enemy.hp - comboDmg); this.log(`⚡ 连击！额外造成 ${comboDmg} 点伤害！`, 'damage'); }
+                if (player.lifeSteal) { const heal = Math.floor(dmg * player.lifeSteal); player.hp = Math.min(player.maxHp, player.hp + heal); this.log(`💚 吸血恢复 ${heal} HP`, 'heal'); }
+                if (player.weapon && player.weapon.enchant === 'leech') {
+                    const leechHeal = Math.floor(dmg * 0.1);
+                    player.hp = Math.min(player.maxHp, player.hp + leechHeal);
+                    this.log(`🩸 汲取之刃恢复了 ${leechHeal} HP！`, 'heal');
+                }
+                if (player.weapon && player.weapon.enchant === 'frost') {
+                    if (!enemy.frozenTurns) enemy.frozenTurns = 0;
+                    enemy.frozenTurns++;
+                    this.log(`❄️ 冰霜之力发动！${enemy.name}被冻结了！`, 'damage');
+                }
+                if (enemy.hp <= 0) { this.winBattle(); return; }
+                if (enemy.frozenTurns && enemy.frozenTurns > 0) {
+                    enemy.frozenTurns--;
+                    this.log(`❄️ ${enemy.name}被冰冻，无法行动！（剩余${enemy.frozenTurns}回合）`, 'heal');
+                } else {
+                    this.enemyTurn();
+                }
+                break;
+            }
+            case 'skill': {
+                if (player.level < 3) { this.log('技能尚未解锁！', 'system'); return; }
+                if (player.name === '零' && player.skill === '虚无吞噬') {
+                    const absorbAmount = Math.floor(enemy.atk * 1.5) + Math.floor(player.atk * 0.5);
+                    player.hp = Math.min(player.hp + absorbAmount, player.maxHp);
+                    const reflectDmg = Math.floor(player.atk * 2 * atkBuff);
+                    enemy.hp = Math.max(0, enemy.hp - reflectDmg);
+                    this.log(`${player.name}发动「虚无吞噬」！吸收 ${absorbAmount} 点伤害并恢复生命，反射 ${reflectDmg} 点伤害！`, 'ultimate-skill');
+                } else {
+                    const skillMultiplier = 3 + (player.level * 0.3);
+                    let skillDmg = Math.floor(player.atk * skillMultiplier * atkBuff);
+                    if (player.spellDamage) skillDmg = Math.floor(skillDmg * (1 + player.spellDamage));
+                    if (player.shadowDmg) skillDmg = Math.floor(skillDmg * (1 + player.shadowDmg));
+                    enemy.hp = Math.max(0, enemy.hp - skillDmg);
+                    this.log(`${player.name}使用了"${player.skill}"，造成 ${skillDmg} 点伤害！`, 'damage');
+                }
+                if (enemy.hp <= 0) { this.winBattle(); return; }
+                this.enemyTurn();
+                break;
+            }
+            case 'heal': {
+                if (this.data.potions <= 0) { this.log('药水用完了！', 'system'); return; }
+                this.data.potions--;
+                document.getElementById('battle-potion').textContent = this.data.potions;
+                let healAmount = 80 + (player.level * 15);
+                if (player.healBonus) healAmount = Math.floor(healAmount * (1 + player.healBonus));
+                player.hp = Math.min(player.hp + healAmount, player.maxHp);
+                this.log(`${player.name}使用了回复药水，恢复了 ${healAmount} HP。 (剩余${this.data.potions}瓶)`, 'heal');
+                this.updateBattleInfo();
+                this.enemyTurn();
+                break;
+            }
+            case 'useItem': {
+                const modal = document.getElementById('generic-modal');
+                document.getElementById('generic-modal-title').textContent = '🎒 选择物品';
+                let html = `<div style="color:#a0aec0;margin-bottom:10px;">选择要使用的物品</div><div class="item-grid">`;
+                let hasItem = false;
+                for (const [id, count] of Object.entries(this.data.items)) {
+                    if (count <= 0) continue;
+                    const def = ITEM_TYPES[id];
+                    if (!def) continue;
+                    if (!['heal', 'buff_atk', 'buff_def', 'exp_gain', 'buff_luck', 'revive'].includes(def.effect)) continue;
+                    hasItem = true;
+                    html += `<div class="item-card"><div class="item-icon">${def.icon}</div><div class="item-name">${def.name}</div><div class="item-count">×${count}</div><button class="item-use-btn" onclick="game.useItemInBattle('${id}')">使用</button></div>`;
+                }
+                if (!hasItem) html += `<div style="color:#718096;text-align:center;padding:20px;">没有可用的物品</div>`;
+                html += `<button onclick="game.closeGenericModal()" style="width:100%;margin-top:12px;padding:8px;background:#2d3748;border:1px solid #4a5568;border-radius:4px;color:#e2e8f0;cursor:pointer;">取消</button>`;
+                document.getElementById('generic-modal-content').innerHTML = html;
+                modal.classList.add('active');
+                return;
+            }
+            case 'flee': {
+                if (enemy.tag === 'BOSS' || enemy.tag === '终极') { this.log(`${enemy.tag}战无法逃跑！`, enemy.tag === '终极' ? 'ultimate' : 'boss'); this.enemyTurn(); return; }
+                if (Math.random() > 0.4) { this.log('成功逃跑了！', 'system'); this.createEnemyInstance(0); this.updateBattleUI(); }
+                else { this.log('逃跑失败！被敌人拦住了。', 'damage'); this.enemyTurn(); }
+                break;
+            }
+            case 'ultimate': {
+                const aliveForUltimate = this.data.members.filter(m => m.hp > 0);
+                if (aliveForUltimate.length < 3) { this.log('至少需要3名成员存活才能使用合体技！', 'boss'); return; }
+                const hasZero = aliveForUltimate.some(m => m.name === '零');
+                let ultimateMultiplier = hasZero ? 5 : 4;
+                if (hasZero) this.log('⚫ 虚无使者「零」加入共鸣，合体技威力提升！', 'ultimate-skill');
+                const fameLevel = this.getFameLevel();
+                if (fameLevel >= 8) ultimateMultiplier *= 1.2;
+                const totalAtk = aliveForUltimate.reduce((sum, m) => sum + m.atk, 0) * atkBuff;
+                const ultimateDmg = Math.floor(totalAtk * ultimateMultiplier);
+                this.log('═══════════════════════════════', 'ultimate-skill');
+                this.log('🔥 六人合体技发动：逐梦者的审判！', 'ultimate-skill');
+                aliveForUltimate.forEach(m => { this.log(`${m.name}：${m.skill}！`, 'ultimate-skill'); });
+                this.log(`合力造成 ${ultimateDmg} 点毁灭伤害！`, 'ultimate-skill');
+                this.log('═══════════════════════════════', 'ultimate-skill');
+                enemy.hp = Math.max(0, enemy.hp - ultimateDmg);
+                this.notify(`合体技造成 ${ultimateDmg} 伤害！`);
+                if (enemy.hp <= 0) { this.winBattle(); return; }
+                this.log('合体技后，敌人陷入狂暴！全体受到反击！', 'boss');
+                aliveForUltimate.forEach(m => {
+                    let counterDmg = Math.max(1, Math.floor(enemy.atk * 0.5 / defBuff) - Math.floor(m.def * 0.3));
+                    if (m.name === '零' && m.skill === '虚无吞噬') { counterDmg = Math.floor(counterDmg * 0.5); this.log(`⚫ ${m.name}的「虚无吞噬」减免了50%反击伤害！`, 'heal'); }
+                    m.hp = Math.max(0, m.hp - counterDmg);
+                    this.log(`${m.name} 受到 ${counterDmg} 点反击伤害！`, 'damage');
+                });
+                const fallenMembers = this.data.members.filter(m => m.hp <= 0);
+                if (fallenMembers.length > 0) { fallenMembers.forEach(m => { m.hp = 0; this.log(`${m.name} 倒下了！`, 'boss'); }); }
+                this.renderMembers();
+                break;
+            }
+        }
+        if (this.data.buffs.atk && this.data.buffs.atk.remaining > 0) this.data.buffs.atk.remaining--;
+        if (this.data.buffs.def && this.data.buffs.def.remaining > 0) this.data.buffs.def.remaining--;
+        if (this.data.buffs.luck && this.data.buffs.luck.remaining > 0) this.data.buffs.luck.remaining--;
+        this.updateBattleUI();
+        this.updateUI();
+        this.updateBattleInfo();
+        this.renderMembers();
+        this.saveToSlot(this.currentSlot);
+    },
+    enemyTurn() {
+        const aliveMembers = this.data.members.filter(m => m.hp > 0);
+        const enemy = this.data.currentEnemy;
+        if (!enemy || enemy.hp <= 0) return;
+        if (aliveMembers.length === 0) return;
+        const target = aliveMembers[Math.floor(Math.random() * aliveMembers.length)];
+        let atkMultiplier = enemy.tag === '终极' ? 1.4 : (enemy.tag === 'BOSS' ? 1.15 : 1);
+        if (enemy.tag === '终极' && enemy.hp / enemy.maxHp < 0.3) { atkMultiplier *= 1.3; this.log('💀 终极BOSS进入狂暴状态！', 'boss'); }
+        let dmg = Math.max(1, Math.floor(enemy.atk * atkMultiplier) - Math.floor(target.def * 0.2));
+        if (this.data.buffs.def && this.data.buffs.def.remaining > 0) { dmg = Math.floor(dmg * 0.7); }
+        if (target.weapon && target.weapon.enchant === 'guard') {
+            if (Math.random() < 0.3) {
+                dmg = Math.floor(dmg * 0.5);
+                this.log(`🛡️ 守护之盾发动！伤害减半！`, 'heal');
+            }
+        }
+        if (target.dodgeRate && Math.random() < target.dodgeRate) { this.log(`🔄 ${target.name} 闪避了攻击！`, 'heal'); return; }
+        target.hp = Math.max(0, target.hp - dmg);
+        const attackType = enemy.tag === '终极' ? '毁灭级' : (enemy.tag === 'BOSS' ? '强力' : '');
+        this.log(`${enemy.name} 对${target.name}发动了${attackType}攻击，造成 ${dmg} 点伤害！`, enemy.tag === '终极' ? 'ultimate' : 'damage');
+        if (target.weapon && target.weapon.enchant === 'thorn') {
+            const thornDmg = Math.max(1, Math.floor(dmg * 0.15));
+            enemy.hp = Math.max(0, enemy.hp - thornDmg);
+            this.log(`🌿 荆棘之力反弹 ${thornDmg} 点伤害！`, 'damage');
+        }
+        if (target.hp <= 0) {
+            target.hp = 0;
+            this.log(`${target.name}倒下了...`, enemy.tag === '终极' ? 'ultimate' : 'boss');
+            const stillAlive = this.data.members.filter(m => m.hp > 0);
+            if (stillAlive.length === 0) {
+                if (this.data.buffs.revive && this.data.buffs.revive.remaining > 0) {
+                    this.data.buffs.revive.remaining = 0;
+                    this.data.members[0].hp = Math.floor(this.data.members[0].maxHp * 0.5);
+                    this.log(`💫 复活效果触发！${this.data.members[0].name} 复活了！`, 'heal');
+                    this.notify('💫 复活效果触发！');
+                    this.renderMembers();
+                    this.updateBattleUI();
+                    return;
+                }
+                setTimeout(() => {
+                    if (confirm(`被${enemy.name}击败了...是否重新开始？`)) { this.deleteSave(this.currentSlot); location.reload(); }
+                }, 1000);
+            }
+        }
+        this.renderMembers();
+    },
+    winBattle() {
+        const enemy = this.data.currentEnemy;
+        const isBoss = enemy.tag === 'BOSS';
+        const isUltimate = enemy.tag === '终极';
+        const isTower = enemy.isTower || false;
+        if (isTower) { this.towerWin(); return; }
+        this.data.battlesToday++;
+        this.data.stats.totalBattles++;
+        this.data.stats.totalWins++;
+        let exp = enemy.exp, gold = enemy.gold, fame = 10;
+        const enemyName = enemy.originalName || enemy.name;
+        this.recordBestiary(enemyName);
+        const itemTypes = Object.keys(this.data.items).filter(k => this.data.items[k] > 0);
+        if (itemTypes.length >= 5) this.unlockAchievement('itemCollector');
+
+        if (isBoss) {
+            exp = Math.floor(exp * 2); gold = Math.floor(gold * 1.5); fame = 50;
+            if (!this.data.bossDefeated.includes(enemy.name)) { this.data.bossDefeated.push(enemy.name); this.log(`首次击败${enemy.name}！`, 'loot'); this.unlockAchievement('bossSlayer'); }
+            this.dropWeaponFromBoss();
+        } else if (isUltimate) {
+            exp = Math.floor(exp * 3); gold = Math.floor(gold * 2); fame = 200;
+            if (!this.data.ultimateDefeatedList) this.data.ultimateDefeatedList = [];
+            if (!this.data.ultimateDefeatedList.includes(enemy.name)) this.data.ultimateDefeatedList.push(enemy.name);
+            if (this.data.ultimateDefeatedList.length >= 2) this.data.ultimateDefeated = true;
+            this.log(`恭喜！你击败了终极BOSS${enemy.name}！`, 'ultimate');
+            this.unlockAchievement('dragonSlayer');
+            this.dropLegendaryWeapon();
+            if (this.data.ultimateDefeated) {
+                setTimeout(() => { alert(`🎉 游戏通关！
+你成功击败了所有终极BOSS！
+你的公会将被永远铭记！
+原创作者：无人机
+感谢游玩V1.8.0版本！`); }, 500);
+            }
+        }
+        if (this.data.stats.totalWins === 1) this.unlockAchievement('firstBlood');
+        exp += Math.floor(this.data.day * 5);
+        gold += Math.floor(Math.random() * 50);
+        if (this.data.buffs.luck && this.data.buffs.luck.remaining > 0) {
+            gold = Math.floor(gold * (1 + this.data.buffs.luck.value));
+        }
+        this.data.members.forEach(m => {
+            if (m.hp > 0) {
+                m.exp += exp;
+                if (m.exp >= m.level * 50) this.levelUp(m);
+            }
+        });
+        this.data.members.forEach(m => {
+            if (m.hp > 0 && m.weapon && m.weapon.enchant === 'vampire') {
+                const healAmount = Math.floor(m.maxHp * 0.2);
+                m.hp = Math.min(m.hp + healAmount, m.maxHp);
+                this.log(`🧛 ${m.name} 的血族之力发动，恢复 ${healAmount} 点生命！`, 'heal');
+            }
+        });
+        this.data.gold += gold;
+        this.addFame(fame);
+        this.data.stats.totalGoldEarned += gold;
+        if (Math.random() < 0.25) {
+            const dropItems = ['potion', 'attack_potion', 'defense_potion', 'exp_scroll'];
+            const drop = dropItems[Math.floor(Math.random() * dropItems.length)];
+            this.addItem(drop, 1);
+            this.log(`🎒 获得物品: ${ITEM_TYPES[drop]?.name || drop}`, 'item');
+            this.notify(`🎒 获得 ${ITEM_TYPES[drop]?.name || drop}！`);
+        }
+        this.notify(`${isUltimate ? '🎉 ' : ''}${isBoss ? '【BOSS战】' : ''}胜利！获得 ${exp} 经验，${gold} 金币，${fame} 声望。`);
+        this.log(`击败了${enemy.name}！${isUltimate ? '传说级的胜利！' : (isBoss ? '史诗般的胜利！' : '')}`, 'loot');
+        this.checkAchievements();
+        setTimeout(() => { this.createEnemyInstance(0); this.updateBattleUI(); this.checkUltimateUnlock(); }, 1000);
+        this.updateUI();
+        this.updateSkillBtn();
+        this.saveToSlot(this.currentSlot);
+    },
+    dropWeaponFromBoss() {
+        const roll = Math.random();
+        let quality, templates;
+        const fameLevel = this.getFameLevel();
+        const dropBonus = fameLevel >= 7 ? 0.1 : 0;
+        if (roll + dropBonus > 0.7) { quality = 'legendary'; templates = this.weaponTemplates.legendary; this.log('🎉 BOSS掉落了传奇武器！', 'weapon'); }
+        else if (roll + dropBonus > 0.3) { quality = 'rare'; templates = this.weaponTemplates.rare; this.log('💎 BOSS掉落了稀有武器！', 'weapon'); }
+        else { quality = 'common'; templates = this.weaponTemplates.common; this.log('获得了普通武器。', 'system'); }
+        const template = templates[Math.floor(Math.random() * templates.length)];
+        const atkBonus = Math.floor(Math.random() * (template.maxAtk - template.minAtk + 1)) + template.minAtk;
+        const weapon = { name: template.name, emoji: template.emoji, atk: atkBonus, quality: quality };
+        this.data.weapons.push(weapon);
+        this.notify(`获得武器：${weapon.name} (+${atkBonus})`);
+        if (quality === 'legendary') this.unlockAchievement('legendaryWeapon');
+    },
+    dropLegendaryWeapon() {
+        const templates = this.weaponTemplates.legendary;
+        const template = templates[Math.floor(Math.random() * templates.length)];
+        const atkBonus = Math.floor(Math.random() * (template.maxAtk - template.minAtk + 1)) + template.minAtk;
+        const weapon = { name: '虚无' + template.name, emoji: '👑', atk: atkBonus + 20, quality: 'legendary' };
+        if (Math.random() > 0.7) {
+            const mythicTemplates = this.weaponTemplates.mythic;
+            const mythicTemplate = mythicTemplates[Math.floor(Math.random() * mythicTemplates.length)];
+            const mythicAtk = Math.floor(Math.random() * (mythicTemplate.maxAtk - mythicTemplate.minAtk + 1)) + mythicTemplate.minAtk;
+            const mythicWeapon = { name: mythicTemplate.name, emoji: mythicTemplate.emoji, atk: mythicAtk, quality: 'mythic' };
+            this.data.weapons.push(mythicWeapon);
+            this.log(`🏆 额外掉落神话武器：${mythicWeapon.name} (+${mythicWeapon.atk})！！`, 'weapon');
+            this.notify(`额外获得神话武器：${mythicWeapon.name}！`);
+            this.unlockAchievement('mythicWeapon');
+        }
+        this.data.weapons.push(weapon);
+        this.log(`🏆 终极BOSS掉落了专属传奇武器：${weapon.name} (+${weapon.atk})！`, 'weapon');
+        this.notify(`获得专属武器：${weapon.name}！`);
+        this.unlockAchievement('legendaryWeapon');
+    },
+
+    updateBattleUI() {
+        const enemy = this.data.currentEnemy;
+        if (!enemy) return;
+        const pct = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
+        document.getElementById('enemy-hp').style.width = pct + '%';
+        document.getElementById('enemy-hp-text').textContent = `${Math.max(0, enemy.hp)}/${enemy.maxHp}`;
+    },
+    log(msg, type = '') {
+        const log = document.getElementById('log');
+        const entry = document.createElement('div');
+        entry.className = 'log-entry ' + type;
+        entry.textContent = `> ${msg}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+        while (log.children.length > 20) log.removeChild(log.firstChild);
+    },
+    updateStatsPage() {
+        document.getElementById('stat-days').textContent = this.data.day;
+        document.getElementById('stat-battles').textContent = this.data.stats.totalBattles;
+        document.getElementById('stat-wins').textContent = this.data.stats.totalWins;
+        document.getElementById('stat-bosses').textContent = this.data.bossDefeated.length;
+        document.getElementById('stat-gold').textContent = this.data.stats.totalGoldEarned;
+        document.getElementById('stat-fame').textContent = this.data.stats.totalFameEarned;
+    },
+    renderAchievements() {
+        const container = document.getElementById('achievement-list');
+        if (!container) return;
+        container.innerHTML = '';
+        Object.entries(this.data.achievements).forEach(([key, ach]) => {
+            const div = document.createElement('div');
+            div.className = 'achievement-item ' + (ach.unlocked ? 'unlocked' : '');
+            div.innerHTML = `<div class="achievement-icon">${ach.unlocked ? ach.icon : '🔒'}</div>
+                <div class="achievement-name">${ach.name}</div>
+                <div class="achievement-status">${ach.unlocked ? '已解锁' : ach.desc}</div>`;
+            container.appendChild(div);
+        });
+    },
+    unlockAchievement(key) {
+        if (this.data.achievements[key] && !this.data.achievements[key].unlocked) {
+            this.data.achievements[key].unlocked = true;
+            this.notify(`🏆 成就解锁：${this.data.achievements[key].name}！`);
+            this.log(`🏆 成就解锁：${this.data.achievements[key].name}`, 'loot');
+            this.renderAchievements();
+            this.saveToSlot(this.currentSlot);
+        }
+    },
+    checkAchievements() { if (this.data.gold >= 1000) this.unlockAchievement('richGuild'); },
+
+    // ----- 初始化 -----
+    init() {
+        this.createEnemyInstance(0);
+        this.updateMemberAtk();
+        this.updateTalentEffects();
+        this.initBestiary();
+        this.renderMembers();
+        this.renderWeapons();
+        this.updateUI();
+        this.updateSkillBtn();
+        this.updateUltimateBtn();
+        this.checkUltimateUnlock();
+        this.updateBattleInfo();
+        this.renderAchievements();
+        this.renderStoryLog();
+        this.updateFameDisplay();
+        this.updateBranchStats();
+        this.checkPendingStoryEvents();
+        const itemTypes = Object.keys(this.data.items).filter(k => this.data.items[k] > 0);
+        if (itemTypes.length >= 5) this.unlockAchievement('itemCollector');
+    },
+    updateMemberAtk() {
+        this.data.members.forEach(m => {
+            let weaponBonus = 0;
+            if (m.weapon) weaponBonus = m.weapon.atk;
+            m.atk = m.baseAtk + weaponBonus;
+        });
+    },
+    updateTalentEffects() {
+        this.data.members.forEach(m => {
+            if (!m.talents) return;
+            if (!m.baseMaxHp) m.baseMaxHp = m.maxHp;
+            m.maxHp = m.baseMaxHp;
+            m.atk = m.baseAtk + (m.weapon ? m.weapon.atk : 0);
+            m.dodgeRate = 0; m.comboRate = 0; m.critRate = 0; m.lifeSteal = 0;
+            m.shadowDamage = 0; m.spellDamage = 0; m.healBonus = 0;
+            m.expBonus = 0; m.revive = false;
+            Object.keys(m.talents).forEach(routeKey => {
+                this.applyTalentEffect(m, routeKey, m.talents[routeKey].level);
+            });
+        });
+    }
+};
+
+window.onload = function() { game.migrateOldSave(); };
+</script>
+</body>
+</html>
